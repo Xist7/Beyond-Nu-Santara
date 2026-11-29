@@ -1,10 +1,16 @@
 [gd_scene format=3 uid="uid://bsgcv45hutcv6"]
 
 [ext_resource type="Script" uid="uid://bf0xgrkav6wy8" path="res://script/player.gd" id="1_hjaqi"]
+[ext_resource type="Texture2D" uid="uid://dnlra1xpxtx8m" path="res://asset/sprites/Navara Ucup attack.png" id="2_hp4bs"]
 [ext_resource type="Texture2D" uid="uid://cpwswwhmgkm4m" path="res://asset/sprites/Navara Ucup idle.png" id="2_s4jxa"]
 [ext_resource type="Texture2D" uid="uid://by75jyjgkw4kd" path="res://asset/sprites/antihero-healthbar_Background.png" id="3_ct4mp"]
 [ext_resource type="Texture2D" uid="uid://cuo6h40gob3sk" path="res://asset/sprites/Navara Ucup walk.png" id="3_s4jxa"]
+[ext_resource type="Texture2D" uid="uid://beevv26s7cby4" path="res://asset/sprites/Navara Ucup-jump.png" id="4_g2vtq"]
 [ext_resource type="Texture2D" uid="uid://bip30lc4o1d60" path="res://asset/sprites/antihero-healthbar_Health.png" id="4_s4jxa"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xsw3c"]
+atlas = ExtResource("2_hp4bs")
+region = Rect2(7, 0, 254, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_oh5ij"]
 atlas = ExtResource("2_s4jxa")
@@ -54,6 +60,10 @@ region = Rect2(0, 512, 256, 256)
 atlas = ExtResource("2_s4jxa")
 region = Rect2(256, 512, 256, 256)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_l1uwf"]
+atlas = ExtResource("4_g2vtq")
+region = Rect2(0, 426, 256, 426)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_34jf3"]
 atlas = ExtResource("3_s4jxa")
 region = Rect2(0, 0, 256, 256)
@@ -94,6 +104,14 @@ region = Rect2(256, 768, 256, 256)
 animations = [{
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_xsw3c")
+}],
+"loop": 1,
+"name": &"Attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_oh5ij")
 }, {
 "duration": 1.0,
@@ -132,6 +150,14 @@ animations = [{
 "loop": 2,
 "name": &"Idle",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l1uwf")
+}],
+"loop": 1,
+"name": &"Jump",
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -177,9 +203,8 @@ script = ExtResource("1_hjaqi")
 position = Vector2(2.3841858e-07, -4.999999)
 scale = Vector2(0.18734375, 0.18734375)
 sprite_frames = SubResource("SpriteFrames_oh5ij")
-animation = &"walk"
+animation = &"Attack"
 autoplay = "Idle"
-frame_progress = 0.1276523
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1108710953]
 position = Vector2(1, 0)
