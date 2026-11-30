@@ -15,6 +15,8 @@ var hit_registered := false
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	monitoring = false
+	collision.disabled = true
 
 
 func setup(boss_node: Node2D, direction: Vector2) -> void:
@@ -60,4 +62,4 @@ func _on_body_entered(body: Node2D) -> void:
 		body.take_damage(damage, global_position)
 
 	if is_instance_valid(boss):
-		boss.on_beam_hit(self)
+		boss.on_beam_hit("on_beam_hit",self)
