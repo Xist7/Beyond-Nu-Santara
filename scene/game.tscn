@@ -14,7 +14,19 @@
 [ext_resource type="Texture2D" uid="uid://ci4ywo2r774ct" path="res://asset/background/Ocean_6/3.png" id="11_5g16k"]
 [ext_resource type="Texture2D" uid="uid://csng4108xdfqn" path="res://asset/background/Ocean_6/4.png" id="12_81276"]
 [ext_resource type="PackedScene" uid="uid://ciyhc3qqbkqjn" path="res://scene/dragon_boss.tscn" id="13_81276"]
+[ext_resource type="Texture2D" uid="uid://bwyw3o5op2k88" path="res://asset/sprites/1.png" id="13_jrd6n"]
+[ext_resource type="Texture2D" uid="uid://dmg3dnjd1j77a" path="res://asset/sprites/2.png" id="14_jhlss"]
 [ext_resource type="PackedScene" uid="uid://dlh67juii14cb" path="res://scene/upgrade_menu.tscn" id="15_ve786"]
+[ext_resource type="Texture2D" uid="uid://df06thjqp3w3t" path="res://asset/sprites/3.png" id="15_ww6yf"]
+[ext_resource type="Texture2D" uid="uid://b58252tia841q" path="res://asset/sprites/4.png" id="16_1it6f"]
+[ext_resource type="Texture2D" uid="uid://bntta7b0c0jxf" path="res://asset/sprites/parallax-space-backgound.png" id="17_pp3pk"]
+[ext_resource type="Texture2D" uid="uid://ddu2ryhktwjxx" path="res://asset/sprites/parallax-space-big-planet.png" id="18_b8t8i"]
+[ext_resource type="Texture2D" uid="uid://b3o2ejbytytcn" path="res://asset/sprites/parallax-space-far-planets.png" id="19_355h4"]
+[ext_resource type="Texture2D" uid="uid://deofur07xwkci" path="res://asset/sprites/parallax-space-ring-planet.png" id="20_ca6q5"]
+[ext_resource type="Texture2D" uid="uid://c1k6q6fjsaylc" path="res://asset/sprites/houses2.png" id="22_ca6q5"]
+[ext_resource type="Texture2D" uid="uid://btt2inrpfcm4n" path="res://asset/sprites/houses3.png" id="22_yerfe"]
+[ext_resource type="Texture2D" uid="uid://cqhijlwtswfh3" path="res://asset/sprites/road.png" id="24_abp7u"]
+[ext_resource type="Texture2D" uid="uid://bb7xuugg2xfob" path="res://asset/sprites/house&fountain.png" id="24_he4o3"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5g16k"]
 texture = ExtResource("9_5g16k")
@@ -886,6 +898,56 @@ position = Vector2(176, 109)
 position = Vector2(246, 69)
 
 [node name="Level4" type="Node2D" parent="." unique_id=410718036]
+visible = false
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="Level4" unique_id=969153884]
+visible = false
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="Level4/ParallaxBackground" unique_id=2076986392]
+motion_scale = Vector2(-0.025, -0.025)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level4/ParallaxBackground/ParallaxLayer" unique_id=448376325]
+position = Vector2(81.000015, -542.00006)
+scale = Vector2(3.169118, 12.025)
+texture = ExtResource("17_pp3pk")
+
+[node name="ParallaxLayer2" type="ParallaxLayer" parent="Level4/ParallaxBackground" unique_id=1738028388]
+motion_scale = Vector2(0.025, 0.025)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level4/ParallaxBackground/ParallaxLayer2" unique_id=1640687951]
+position = Vector2(217, 53.999996)
+scale = Vector2(2.5075989, 2.6339142)
+texture = ExtResource("18_b8t8i")
+
+[node name="ParallaxLayer3" type="ParallaxLayer" parent="Level4/ParallaxBackground" unique_id=597284319]
+motion_scale = Vector2(0.08, 0.08)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level4/ParallaxBackground/ParallaxLayer3" unique_id=567878387]
+position = Vector2(62.99999, 276)
+scale = Vector2(1.68774, 1.7484599)
+texture = ExtResource("19_355h4")
+flip_h = true
+
+[node name="ParallaxLayer4" type="ParallaxLayer" parent="Level4/ParallaxBackground" unique_id=651588761]
+motion_scale = Vector2(0.045, 0.045)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level4/ParallaxBackground/ParallaxLayer4" unique_id=200510199]
+position = Vector2(87, 151.00002)
+scale = Vector2(3.3726828, 3.5266402)
+texture = ExtResource("20_ca6q5")
+flip_h = true
+
+[node name="ParallaxLayer5" type="ParallaxLayer" parent="Level4/ParallaxBackground" unique_id=1010262009]
+motion_scale = Vector2(0.155, 0.155)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level4/ParallaxBackground/ParallaxLayer5" unique_id=1667108352]
+position = Vector2(285.83002, -188.99995)
+scale = Vector2(0.9554514, 3.0123463)
 
 [node name="TileLayer" type="TileMapLayer" parent="Level4" unique_id=366130541]
 tile_map_data = PackedByteArray("AAAFAAgAAAAIAAAAAAAEAAgAAAAIAAAAAAADAAgAAAAIAAAAAAADAAkAAAAIAAAAAAAEAAkAAAAIAAAAAAAFAAkAAAAIAAAAAAAEAAoAAAAIAAAAAAAEAAsAAAAIAAAAAAAFAAoAAAAIAAAAAAAFAAsAAAAIAAAAAAAGAAgAAAAIAAAAAAAHAAcAAAAIAAAAAAAHAAYAAAAIAAAAAAAGAAYAAAAIAAAAAAAFAAcAAAAIAAAAAAAGAAcAAAAIAAAAAAAGAAkAAAAIAAAAAAAHAAkAAAAIAAAAAAAGAAoAAAAIAAAAAAADAAoAAAAIAAAAAAAEAAcAAAAIAAAAAAAFAAYAAAAIAAAAAAAHAAgAAAAIAAAAAAARAAoAAAAIAAAAAAAQAAoAAAAIAAAAAAAQAAsAAAAIAAAAAAAPAAsAAAAIAAAAAAAOAAsAAAAIAAAAAAAOAAwAAAAIAAAAAAAOAA0AAAAIAAAAAAAPAA0AAAAIAAAAAAAQAA0AAAAIAAAAAAAQAAwAAAAIAAAAAAAPAAwAAAAIAAAAAAARAAsAAAAIAAAAAAARAAwAAAAIAAAAAAARAA0AAAAIAAAAAAARAA4AAAAIAAAAAAAQAA4AAAAIAAAAAAASAA0AAAAIAAAAAAASAAwAAAAIAAAAAAASAAsAAAAIAAAAAAAPAA4AAAAIAAAAAAAYAAkAAAAIAAAAAAAXAAkAAAAIAAAAAAAWAAkAAAAIAAAAAAAWAAoAAAAIAAAAAAAXAAoAAAAIAAAAAAAYAAoAAAAIAAAAAAAYAAsAAAAIAAAAAAAXAAsAAAAIAAAAAAAZAAoAAAAIAAAAAAAZAAkAAAAIAAAAAAAdAAYAAAAIAAAAAAAdAAUAAAAIAAAAAAAcAAUAAAAIAAAAAAAcAAQAAAAIAAAAAAAdAAQAAAAIAAAAAAAcAAYAAAAIAAAAAAAbAAYAAAAIAAAAAAAbAAUAAAAIAAAAAAAdAAMAAAAIAAAAAAAeAAQAAAAIAAAAAAAeAAUAAAAIAAAAAAAeAAYAAAAIAAAAAAAKAAgAAAAIAAAAAAALAAgAAAAIAAAAAAALAAkAAAAIAAAAAAAKAAkAAAAIAAAAAAARAAMAAAAIAAAAAAAKAAIAAAAIAAAAAAAWAAEAAAAIAAAAAAAFAP//AAAIAAAAAAAgAAAAAAAIAAAAAAAgAAEAAAAIAAAAAAAfAAAAAAAIAAAAAAAgAP//AAAIAAAAAAAcAP7/AAAIAAAAAAAbAP7/AAAIAAAAAAANAP7/AAAIAAEAAAACAOb/AAAIAAEAAAADAOb/AAAIAAEAAAAEAOb/AAAIAAEAAAAFAOb/AAAIAAEAAAAGAOb/AAAIAAEAAAAHAOb/AAAIAAEAAAAIAOb/AAAIAAEAAAAJAOb/AAAIAAEAAAAKAOb/AAAIAAEAAAALAOb/AAAIAAEAAAAMAOb/AAAIAAEAAAANAOb/AAAIAAEAAAAOAOb/AAAIAAEAAAAPAOb/AAAIAAEAAAAQAOb/AAAIAAEAAAARAOb/AAAIAAEAAAASAOb/AAAIAAEAAAATAOb/AAAIAAEAAAAUAOb/AAAIAAEAAAAVAOb/AAAIAAEAAAAWAOb/AAAIAAEAAAAXAOb/AAAIAAEAAAAYAOb/AAAIAAEAAAAZAOb/AAAIAAEAAAAaAOb/AAAIAAEAAAAbAOb/AAAIAAEAAAAcAOb/AAAIAAEAAAAdAOb/AAAIAAEAAAAeAOb/AAAIAAEAAAAfAOb/AAAIAAEAAAAgAOb/AAAIAAEAAAAhAOb/AAAIAAEAAAAiAOb/AAAIAAEAAAAjAOb/AAAIAAEAAAAkAOb/AAAIAAEAAAAlAOb/AAAIAAEAAAAlAOX/AAAIAAEAAAAmAOX/AAAIAAEAAAAnAOX/AAAIAAEAAAAoAOX/AAAIAAEAAAACAOX/AAAIAAEAAAABAOX/AAAIAAEAAAAAAOX/AAAIAAEAAAAVAAEAAAAIAAAAAAAWAAAAAAAIAAAAAAAWAAIAAAAIAAAAAAAXAAEAAAAIAAAAAAAJAPn/AAAIAAAAAAASAPj/AAAIAAAAAAASAPn/AAAIAAAAAAATAPn/AAAIAAAAAAAUAPn/AAAIAAAAAAAVAPn/AAAIAAAAAAATAPr/AAAIAAAAAAAUAPr/AAAIAAAAAAAgAPj/AAAIAAAAAAAhAPj/AAAIAAAAAAAiAPj/AAAIAAAAAAAiAPf/AAAIAAAAAAAhAPf/AAAIAAAAAAAZAPr/AAAIAAAAAAAYAPr/AAAIAAAAAAANAPT/AAAIAAAAAAAOAPT/AAAIAAAAAAAOAPX/AAAIAAAAAAANAPX/AAAIAAAAAAAOAPP/AAAIAAAAAAAPAPX/AAAIAAAAAAAOAPb/AAAIAAAAAAANAPb/AAAIAAAAAAAMAPX/AAAIAAAAAAAEAPf/AAAIAAAAAAAEAPj/AAAIAAAAAAAFAPf/AAAIAAAAAAADAPf/AAAIAAAAAAAHAPv/AAAIAAAAAAAAAP3/AAAIAAAAAAABAP3/AAAIAAAAAAD+//r/AAAIAAAAAAD///r/AAAIAAAAAAAVAPH/AAAIAAAAAAAWAPH/AAAIAAAAAAAHAO//AAAIAAAAAAAIAO//AAAIAAAAAAAcAPb/AAAIAAAAAAAdAPb/AAAIAAAAAAAlAPP/AAAIAAAAAAAkAPP/AAAIAAAAAAAlAPL/AAAIAAAAAAAfAPH/AAAIAAAAAAAbAO//AAAIAAAAAAAaAO//AAAIAAAAAAATAOv/AAAIAAAAAAAWAO3/AAAIAAAAAAAOAO3/AAAIAAAAAAADAOz/AAAIAAAAAAAfAOr/AAAIAAAAAAAgAOr/AAAIAAAAAAAgAOv/AAAIAAAAAAAfAOv/AAAIAAAAAAAeAOv/AAAIAAAAAAAhAOv/AAAIAAAAAAAmAOn/AAAIAAAAAAAlAOn/AAAIAAAAAAA=")
@@ -899,6 +961,55 @@ position = Vector2(268, 151)
 
 [node name="Level5" type="Node2D" parent="." unique_id=1353033894]
 visible = false
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="Level5" unique_id=80755635]
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="Level5/ParallaxBackground" unique_id=663528524]
+motion_scale = Vector2(-0.025, -0.025)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level5/ParallaxBackground/ParallaxLayer" unique_id=1792822408]
+position = Vector2(81.000015, -542.00006)
+scale = Vector2(3.169118, 12.025)
+texture = ExtResource("17_pp3pk")
+
+[node name="ParallaxLayer5" type="ParallaxLayer" parent="Level5/ParallaxBackground" unique_id=1469356216]
+motion_scale = Vector2(0.03, 0.03)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level5/ParallaxBackground/ParallaxLayer5" unique_id=405519567]
+position = Vector2(203.50648, 113.20053)
+scale = Vector2(0.32090995, 0.41888988)
+texture = ExtResource("22_yerfe")
+
+[node name="ParallaxLayer3" type="ParallaxLayer" parent="Level5/ParallaxBackground" unique_id=276893115]
+motion_scale = Vector2(0.025, 0.025)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level5/ParallaxBackground/ParallaxLayer3" unique_id=269908539]
+position = Vector2(202, 22)
+scale = Vector2(0.24400875, 0.25278753)
+texture = ExtResource("22_ca6q5")
+flip_h = true
+
+[node name="ParallaxLayer4" type="ParallaxLayer" parent="Level5/ParallaxBackground" unique_id=2129236516]
+motion_scale = Vector2(0.035, 0.035)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level5/ParallaxBackground/ParallaxLayer4" unique_id=365528904]
+position = Vector2(183.4552, 27.90947)
+scale = Vector2(0.18094546, 0.2257583)
+texture = ExtResource("24_he4o3")
+flip_h = true
+
+[node name="ParallaxLayer2" type="ParallaxLayer" parent="Level5/ParallaxBackground" unique_id=390118581]
+motion_scale = Vector2(0.035, 0.035)
+motion_offset = Vector2(0.17, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Level5/ParallaxBackground/ParallaxLayer2" unique_id=517581584]
+position = Vector2(229, 28)
+scale = Vector2(0.35376146, 0.3220634)
+texture = ExtResource("24_abp7u")
 
 [node name="TileLayer" type="TileMapLayer" parent="Level5" unique_id=832484484]
 
