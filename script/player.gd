@@ -13,13 +13,15 @@ var JUMP_VELOCITY = -360.0
 var last_direction: float = 0.0
 var CURRENT_HP_PLAYER: int
 var can_shoot: bool = true
-var is_knockedback : bool = false 
+var is_knockedback : bool = false
+var is_attacking: bool = false
 var Projectile_Scene_p = preload("res://scene/p_projectile.tscn")
 var Shoot_Cooldown = 0.7
 var Projectile_Damage = 10
 var MAX_JUMPS = 2
 var jump_count: int = 0
 var DOUBLE_JUMP_MULTIPLIER = 0.8
+var ATTACK_ANIM_DURATION = 0.25  # sesuaikan dengan durasi animasi attack
 
 const KNOCKBACK_FORCE = Vector2(250, -200)
 const BODY_CENTER = Vector2(0, -5)
@@ -32,7 +34,8 @@ func _ready() -> void:
 	
 	hp_bar.max_value = MAX_HP_PLAYER
 	hp_bar.value = CURRENT_HP_PLAYER
-	
+
+
 func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
@@ -69,16 +72,18 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("shoot"):
 			shoot()
 
-
 	_update_animation(abs(velocity.x) > 1.0)
 	_update_shoot_point()
 	move_and_slide()
+
 
 func _update_shoot_point() -> void:
 	var aim := (get_global_mouse_position() - (global_position + BODY_CENTER)).normalized()
 	shoot_point.position = BODY_CENTER + aim * SHOOT_RADIUS
 
+
 func _update_animation(is_moving: bool) -> void:
+	# Prioritas 0: Knockback → Idle
 	if is_knockedback:
 		if sprite.animation != "Idle":
 			sprite.play("Idle")
@@ -86,8 +91,20 @@ func _update_animation(is_moving: bool) -> void:
 
 	if not sprite or not sprite.sprite_frames:
 		return
+
+	# Prioritas 1: Attack (mengunci animasi selama durasi attack)
+	if is_attacking and sprite.sprite_frames.has_animation("Attack"):
+		if sprite.animation != "Attack":
+			sprite.play("Attack")
+		return
+
 	var target_anim := "Idle"
-	if is_moving and sprite.sprite_frames.has_animation("walk"):
+
+	# Prioritas 2: Di udara → Jump
+	if not is_on_floor():
+		target_anim = "Jump"
+	# Prioritas 3: Di tanah + bergerak → walk
+	elif is_moving and sprite.sprite_frames.has_animation("walk"):
 		target_anim = "walk"
 
 	if not sprite.sprite_frames.has_animation(target_anim):
@@ -96,25 +113,28 @@ func _update_animation(is_moving: bool) -> void:
 	if sprite.animation != target_anim:
 		sprite.play(target_anim)
 
+
 func take_damage(amount: int, damage_source_position: Vector2) -> void:
 	CURRENT_HP_PLAYER -= amount
-	hp_bar.value = CURRENT_HP_PLAYER 
+	hp_bar.value = CURRENT_HP_PLAYER
 	apply_knockback(damage_source_position)
 	
 	if CURRENT_HP_PLAYER <= 0:
 		die()
 
+
 func die() -> void:
 	set_physics_process(false)
 	get_tree().current_scene.show_death_menu()
 
+
 func respawn() -> void:
 	CURRENT_HP_PLAYER = MAX_HP_PLAYER
-	hp_bar.value = CURRENT_HP_PLAYER 
+	hp_bar.value = CURRENT_HP_PLAYER
 	velocity = Vector2.ZERO
 	global_position = spawn_point
 
-	
+
 func apply_knockback(source_pos: Vector2) -> void:
 	is_knockedback = true
 	var direction_x = 1.2 if global_position.x < source_pos.x else -1.2
@@ -122,6 +142,7 @@ func apply_knockback(source_pos: Vector2) -> void:
 	velocity.y = KNOCKBACK_FORCE.y
 	await get_tree().create_timer(0.20).timeout
 	is_knockedback = false
+
 
 func shoot() -> void:
 	if not can_shoot:
@@ -135,6 +156,11 @@ func shoot() -> void:
 		last_direction = sign(shoot_direction.x)
 		sprite.flip_h = shoot_direction.x < 0
 
+	# --- Animasi Attack ---
+	is_attacking = true
+	if sprite.sprite_frames and sprite.sprite_frames.has_animation("attack"):
+		sprite.play("attack")
+
 	var bullet = Projectile_Scene_p.instantiate()
 	bullet.direction = shoot_direction
 	bullet.damage = Projectile_Damage
@@ -142,8 +168,14 @@ func shoot() -> void:
 	bullet.global_position = origin
 	get_tree().current_scene.add_child(bullet)
 
+	# Selesai animasi attack
+	await get_tree().create_timer(ATTACK_ANIM_DURATION).timeout
+	is_attacking = false
+
+	# Cooldown shoot
 	await get_tree().create_timer(Shoot_Cooldown).timeout
 	can_shoot = true
+
 
 func apply_upgrade(upgrade_id: String) -> void:
 	match upgrade_id:
@@ -167,4 +199,4 @@ func apply_upgrade(upgrade_id: String) -> void:
 			hp_bar.value = CURRENT_HP_PLAYER
 
 		"jump":
-			JUMP_VELOCITY -= 100  
+			JUMP_VELOCITY -= 100

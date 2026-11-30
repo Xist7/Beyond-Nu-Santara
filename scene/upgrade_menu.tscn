@@ -23,6 +23,8 @@ grow_vertical = 2
 layout_mode = 2
 
 [node name="Upgrade1" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1655811621]
+visibility_layer = 2
+z_index = -1
 custom_minimum_size = Vector2(200, 350)
 custom_maximum_size = Vector2(200, 350)
 layout_mode = 2
