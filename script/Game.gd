@@ -48,10 +48,6 @@ func show_upgrade_choices(player: Node2D) -> void:
 	reward_upgrade = player
 	upgrade_menu.show_upgrades()
 
-	print("Upgrade menu visible: ", upgrade_menu.visible)
-	print("Upgrade menu size: ", upgrade_menu.size)
-	print("Upgrade menu position: ", upgrade_menu.global_position)
-
 	get_tree().paused = true
 
 func _on_upgrade_selected(upgrade_id: String) -> void:

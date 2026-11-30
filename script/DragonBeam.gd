@@ -1,7 +1,6 @@
-
 extends Area2D
 
-@export var beam_length: float = 1200.0
+@export var beam_length: float = 500.0
 @export var beam_width: float = 50.0
 @export var damage: float = 20.0
 @export var duration: float = 0.8
@@ -62,4 +61,4 @@ func _on_body_entered(body: Node2D) -> void:
 		body.take_damage(damage, global_position)
 
 	if is_instance_valid(boss):
-		boss.on_beam_hit("on_beam_hit",self)
+		boss.call("on_beam_hit", self)
