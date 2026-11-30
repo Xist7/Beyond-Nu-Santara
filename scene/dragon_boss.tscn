@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://ciyhc3qqbkqjn"]
 
+[ext_resource type="Script" uid="uid://bq1kvmnab14i3" path="res://script/Dragon.gd" id="1_3kqpp"]
 [ext_resource type="Texture2D" uid="uid://chv7wxwfou28h" path="res://asset/sprites/Boss/Dragon/dragon-idle2.png" id="1_g7ynt"]
 [ext_resource type="Texture2D" uid="uid://ctwsrh4jdmbw" path="res://asset/sprites/Boss/Dragon/dragon-idle1.png" id="2_ruly4"]
 [ext_resource type="Texture2D" uid="uid://mifmcpfjsurl" path="res://asset/sprites/HP_Back.png" id="3_ohfaa"]
 [ext_resource type="Texture2D" uid="uid://duobyner18gbp" path="res://asset/sprites/HP_Front.png" id="4_6avfl"]
+[ext_resource type="Texture2D" uid="uid://c4uvaofhfdf8m" path="res://asset/sprites/Warped shooting fx files/Assets/Pixelart/charged/spritesheet.png" id="5_6avfl"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ohfaa"]
 atlas = ExtResource("1_g7ynt")
@@ -120,7 +122,58 @@ animations = [{
 radius = 50.0
 height = 134.0
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_27ubd"]
+atlas = ExtResource("5_6avfl")
+region = Rect2(0, 0, 63, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_biwdc"]
+atlas = ExtResource("5_6avfl")
+region = Rect2(63, 0, 63, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kn5cn"]
+atlas = ExtResource("5_6avfl")
+region = Rect2(126, 0, 63, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0i3nm"]
+atlas = ExtResource("5_6avfl")
+region = Rect2(189, 0, 63, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_717k0"]
+atlas = ExtResource("5_6avfl")
+region = Rect2(252, 0, 63, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dkgkp"]
+atlas = ExtResource("5_6avfl")
+region = Rect2(315, 0, 63, 48)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_r4b4w"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_27ubd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_biwdc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kn5cn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0i3nm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_717k0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dkgkp")
+}],
+"loop": 1,
+"name": &"Charging",
+"speed": 5.0
+}]
+
 [node name="DragonBoss" type="CharacterBody2D" unique_id=1563137642]
+script = ExtResource("1_3kqpp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2033656489]
 texture_filter = 1
@@ -153,3 +206,8 @@ texture_under = ExtResource("3_ohfaa")
 texture_progress = ExtResource("4_6avfl")
 
 [node name="ChargeSphere" type="AnimatedSprite2D" parent="." unique_id=1801214970]
+visible = false
+position = Vector2(126.99999, 1)
+scale = Vector2(0.5793651, 0.6041667)
+sprite_frames = SubResource("SpriteFrames_r4b4w")
+animation = &"Charging"
