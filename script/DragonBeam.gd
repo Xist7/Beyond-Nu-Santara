@@ -60,4 +60,4 @@ func _on_body_entered(body: Node2D) -> void:
 		body.take_damage(damage, global_position)
 
 	if is_instance_valid(boss):
-		boss.on_beam_hit(body)
+		boss.on_beam_hit(self)
