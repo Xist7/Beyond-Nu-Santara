@@ -9,7 +9,3 @@ script = ExtResource("1_oe8g6")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1866811105]
 shape = SubResource("RectangleShape2D_wp5od")
-
-[node name="Line2D" type="Line2D" parent="." unique_id=185740192]
-default_color = Color(0.3529412, 0.03137255, 0.5686275, 1)
-antialiased = true
