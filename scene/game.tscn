@@ -1257,6 +1257,7 @@ texture = ExtResource("24_abp7u")
 tile_set = SubResource("TileSet_8p2gu")
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1063141186]
+process_mode = 3
 visible = false
 stream = ExtResource("7_qpk70")
 autoplay = true
