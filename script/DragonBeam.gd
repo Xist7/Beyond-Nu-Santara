@@ -1,8 +1,8 @@
 extends Area2D
 
-@export var beam_length: float = 500.0
-@export var beam_width: float = 50.0
-@export var damage: float = 20.0
+@export var beam_length: float = 1200.0
+@export var beam_width: float = 20.0
+@export var damage: float = 10.0
 @export var duration: float = 0.8
 
 @export_group("Visual")
@@ -82,7 +82,6 @@ func _draw_capsule(start_x: float, end_x: float, width: float, color: Color) -> 
 
 
 func _draw_tail() -> void:
-
 	for i in range(-2, 3):
 		var y := i * beam_width * 0.17
 		var start_x := -randf_range(15.0, 45.0)
@@ -92,7 +91,6 @@ func _draw_tail() -> void:
 
 
 func _draw_muzzle_ring() -> void:
-
 	draw_set_transform(Vector2(30, 0), 0.0, Vector2(0.55, 1.0))
 
 	draw_arc(Vector2.ZERO, beam_width * 1.1, -2.3, 2.3, 24, outer_color, 8.0)
