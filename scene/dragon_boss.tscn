@@ -197,10 +197,10 @@ position = Vector2(134, 50)
 position = Vector2(134, 100)
 
 [node name="Boss2HP" type="TextureProgressBar" parent="." unique_id=647185553]
-offset_left = -15.0
-offset_top = -121.0
-offset_right = 113.0
-offset_bottom = 7.0
+offset_left = 25.0
+offset_top = -33.0
+offset_right = 89.0
+offset_bottom = -5.0
 value = 100.0
 texture_under = ExtResource("3_ohfaa")
 texture_progress = ExtResource("4_6avfl")
