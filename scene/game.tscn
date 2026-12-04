@@ -669,39 +669,11 @@ texture = ExtResource("9_5g16k")
 margins = Vector2i(2, 2)
 separation = Vector2i(13, 6)
 0:0/0 = 0
-1:0/0 = 0
-2:0/0 = 0
-0:1/0 = 0
-1:1/0 = 0
-2:1/0 = 0
-3:1/0 = 0
-3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
-4:1/0 = 0
-4:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
-3:0/0 = 0
-3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -0.7272725, 8, -0.7272725, 8, 8, -8, 8)
-4:0/0 = 0
-4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -0.7272725, 8, -0.7272725, 8, 8, -8, 8)
-
-[sub_resource type="TileSet" id="TileSet_5g16k"]
-physics_layer_0/collision_layer = 1
-sources/0 = SubResource("TileSetAtlasSource_i6gbm")
-sources/1 = SubResource("TileSetAtlasSource_ux4dc")
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_b8t8i"]
-texture = ExtResource("9_5g16k")
-margins = Vector2i(2, 2)
-separation = Vector2i(13, 6)
-0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
 1:0/0 = 0
 1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
 2:0/0 = 0
 2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
-3:0/0 = 0
-3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
-4:0/0 = 0
-4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
 0:1/0 = 0
 0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 1:1/0 = 0
@@ -712,8 +684,17 @@ separation = Vector2i(13, 6)
 3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 4:1/0 = 0
 4:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:0/0 = 0
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
+4:0/0 = 0
+4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_355h4"]
+[sub_resource type="TileSet" id="TileSet_5g16k"]
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_i6gbm")
+sources/1 = SubResource("TileSetAtlasSource_ux4dc")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_abp7u"]
 texture = ExtResource("2_dbls1")
 0:0/0 = 0
 1:0/0 = 0
@@ -843,10 +824,35 @@ texture = ExtResource("2_dbls1")
 2:15/0 = 0
 3:15/0 = 0
 
-[sub_resource type="TileSet" id="TileSet_yscry"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_he4o3"]
+texture = ExtResource("9_5g16k")
+margins = Vector2i(2, 2)
+separation = Vector2i(13, 6)
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
+3:0/0 = 0
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
+4:0/0 = 0
+4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2.181818, 8, -2.181818, 8, 8, -8, 8)
+0:1/0 = 0
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:1/0 = 0
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+2:1/0 = 0
+2:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:1/0 = 0
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+4:1/0 = 0
+4:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+
+[sub_resource type="TileSet" id="TileSet_8p2gu"]
 physics_layer_0/collision_layer = 1
-sources/0 = SubResource("TileSetAtlasSource_b8t8i")
-sources/1 = SubResource("TileSetAtlasSource_355h4")
+sources/0 = SubResource("TileSetAtlasSource_abp7u")
+sources/1 = SubResource("TileSetAtlasSource_he4o3")
 
 [node name="Game" type="Node2D" unique_id=34785512]
 script = ExtResource("1_xlg7c")
@@ -855,6 +861,7 @@ script = ExtResource("1_xlg7c")
 position = Vector2(298, 144)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=2082477473]
+visible = false
 zoom = Vector2(3.5, 3.5)
 process_callback = 0
 position_smoothing_enabled = true
@@ -1068,6 +1075,11 @@ position = Vector2(272.99997, -573.5)
 scale = Vector2(1.2604166, 5.7253084)
 texture = ExtResource("13_abp7u")
 
+[node name="Sprite2D2" type="Sprite2D" parent="Level3/ParallaxBackground/ParallaxLayer" unique_id=2068494565]
+position = Vector2(272.99997, -565.9999)
+scale = Vector2(1.3958334, 5.7716045)
+texture = ExtResource("13_abp7u")
+
 [node name="ParallaxLayer3" type="ParallaxLayer" parent="Level3/ParallaxBackground" unique_id=766941737]
 motion_scale = Vector2(0.23, 0.23)
 motion_offset = Vector2(0.17, 0)
@@ -1076,6 +1088,11 @@ motion_offset = Vector2(0.17, 0)
 position = Vector2(289, -227)
 scale = Vector2(0.99663585, 1.8316511)
 texture = ExtResource("14_he4o3")
+
+[node name="Sprite2D2" type="Sprite2D" parent="Level3/ParallaxBackground/ParallaxLayer3" unique_id=1427916736]
+position = Vector2(234.50002, -352.99997)
+scale = Vector2(1.529514, 3.2222223)
+texture = ExtResource("15_yk3to")
 
 [node name="ParallaxLayer2" type="ParallaxLayer" parent="Level3/ParallaxBackground" unique_id=2118973399]
 motion_scale = Vector2(0.215, 0.215)
@@ -1086,6 +1103,11 @@ position = Vector2(235, -162)
 scale = Vector2(1.3113968, 1.7251698)
 texture = ExtResource("15_yk3to")
 
+[node name="Sprite2D2" type="Sprite2D" parent="Level3/ParallaxBackground/ParallaxLayer2" unique_id=1596650937]
+position = Vector2(273.00003, -319.00003)
+scale = Vector2(1.2604167, 2.033673)
+texture = ExtResource("14_he4o3")
+
 [node name="ParallaxLayer4" type="ParallaxLayer" parent="Level3/ParallaxBackground" unique_id=1997844637]
 motion_scale = Vector2(0.285, 0.285)
 motion_offset = Vector2(0.17, 0)
@@ -1093,6 +1115,11 @@ motion_offset = Vector2(0.17, 0)
 [node name="Sprite2D" type="Sprite2D" parent="Level3/ParallaxBackground/ParallaxLayer4" unique_id=1764696114]
 position = Vector2(271.00003, -203.00002)
 scale = Vector2(1.1170063, 2.2206097)
+texture = ExtResource("16_0halo")
+
+[node name="Sprite2D2" type="Sprite2D" parent="Level3/ParallaxBackground/ParallaxLayer4" unique_id=2079990761]
+position = Vector2(253.99998, -165.49998)
+scale = Vector2(1.4618056, 2.5771606)
 texture = ExtResource("16_0halo")
 
 [node name="ParallaxLayer5" type="ParallaxLayer" parent="Level3/ParallaxBackground" unique_id=985728400]
@@ -1104,6 +1131,35 @@ position = Vector2(165, -172)
 scale = Vector2(0.88833344, 2.0367591)
 texture = ExtResource("16_0halo")
 flip_h = true
+
+[node name="Sprite2D2" type="Sprite2D" parent="Level3/ParallaxBackground/ParallaxLayer5" unique_id=570278381]
+position = Vector2(259.58002, -214.5)
+scale = Vector2(1.4424307, 3.169753)
+texture = ExtResource("16_0halo")
+flip_h = true
+
+[node name="ParallaxLayer6" type="ParallaxLayer" parent="Level3/ParallaxBackground" unique_id=1077767583]
+motion_scale = Vector2(0.76, 0.76)
+motion_offset = Vector2(0.17, 0)
+
+[node name="ParallaxLayer7" type="ParallaxLayer" parent="Level3/ParallaxBackground" unique_id=271369563]
+motion_scale = Vector2(0.235, 0.235)
+motion_offset = Vector2(0.17, 0)
+
+[node name="ParallaxLayer8" type="ParallaxLayer" parent="Level3/ParallaxBackground" unique_id=1101455456]
+motion_scale = Vector2(0.26, 0.26)
+motion_offset = Vector2(0.17, 0)
+
+[node name="ParallaxLayer9" type="ParallaxLayer" parent="Level3/ParallaxBackground" unique_id=791912249]
+motion_scale = Vector2(0.285, 0.285)
+motion_offset = Vector2(0.17, 0)
+
+[node name="ParallaxLayer10" type="ParallaxLayer" parent="Level3/ParallaxBackground" unique_id=1393572636]
+motion_scale = Vector2(0.27, 0.27)
+motion_offset = Vector2(0.17, 0)
+
+[node name="ParallaxBackground2" type="ParallaxBackground" parent="Level3" unique_id=390958980]
+visible = false
 
 [node name="TileLayer" type="TileMapLayer" parent="Level3" unique_id=975256682]
 position = Vector2(-1, -4)
@@ -1244,8 +1300,7 @@ scale = Vector2(0.35376146, 0.3220634)
 texture = ExtResource("24_abp7u")
 
 [node name="TileLayer" type="TileMapLayer" parent="Level5" unique_id=832484484]
-tile_map_data = PackedByteArray("AAAMAAUAAAAEAAEAAAAHAAYAAAAEAAEAAAACAAwAAAAEAAEAAAADAAwAAAAEAAEAAAAEAAwAAAAEAAEAAAAFAAwAAAAEAAEAAAAGAAwAAAAEAAEAAAAHAAwAAAAEAAEAAAAIAAwAAAAEAAEAAAAJAAwAAAAEAAEAAAAKAAwAAAAEAAEAAAALAAwAAAAEAAEAAAAMAAwAAAAEAAEAAAANAAwAAAAEAAEAAAAOAAwAAAAEAAEAAAAPAAwAAAAEAAEAAAAQAAwAAAAEAAEAAAARAAwAAAAEAAEAAAASAAwAAAAEAAEAAAATAAwAAAAEAAEAAAAUAAwAAAAEAAEAAAAVAAwAAAAEAAEAAAAWAAwAAAAEAAEAAAAXAAwAAAAEAAEAAAAYAAwAAAAEAAEAAAAZAAwAAAAEAAEAAAAaAAwAAAAEAAEAAAAbAAwAAAAEAAEAAAAcAAwAAAAEAAEAAAAdAAwAAAAEAAEAAAAeAAwAAAAEAAEAAAAfAAwAAAAEAAEAAAAgAAwAAAAEAAEAAAA=")
-tile_set = SubResource("TileSet_yscry")
+tile_set = SubResource("TileSet_8p2gu")
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1063141186]
 visible = false
