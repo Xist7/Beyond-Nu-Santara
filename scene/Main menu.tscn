@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://b3di4jsg3i4uw"]
 
 [ext_resource type="Script" uid="uid://cg3rcqc8fl8i2" path="res://script/MainMenu.gd" id="1_eqb1d"]
+[ext_resource type="AudioStream" uid="uid://ds5te7xj0fxa8" path="res://asset/music/menu/trance-menu.ogg" id="2_bgm"]
+[ext_resource type="AudioStream" uid="uid://bxvicot1m6a0j" path="res://asset/music/menu/Touch Menu.wav" id="3_click"]
 
 [node name="Main menu" type="Control" unique_id=922745370]
 layout_mode = 3
@@ -56,6 +58,13 @@ offset_right = 75.5
 offset_bottom = 23.0
 grow_horizontal = 2
 text = "Beyond Nu-Santara"
+
+[node name="BGM" type="AudioStreamPlayer" parent="." unique_id=1730452981]
+stream = ExtResource("2_bgm")
+autoplay = true
+
+[node name="ClickSFX" type="AudioStreamPlayer" parent="." unique_id=884213706]
+stream = ExtResource("3_click")
 
 [connection signal="pressed" from="MenuContainer/Button" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="MenuContainer/Button3" to="." method="_on_button_3_pressed"]

@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/trance-menu.ogg-7a8d23df7693011d461dc1a0ea939
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

@@ -167,6 +167,7 @@ func shoot() -> void:
 	bullet.rotation = shoot_direction.angle()
 	bullet.global_position = origin
 	get_tree().current_scene.add_child(bullet)
+	$ShootSFX.play()
 
 	# Selesai animasi attack
 	await get_tree().create_timer(ATTACK_ANIM_DURATION).timeout
