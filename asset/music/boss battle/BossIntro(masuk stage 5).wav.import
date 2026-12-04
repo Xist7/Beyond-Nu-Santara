@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bybdmgx1fh5mw"
+path="res://.godot/imported/BossIntro(masuk stage 5).wav-ef8700b2dce35b9a6e55c21eb08d1b64.sample"
+
+[deps]
+
+source_file="res://asset/music/boss battle/BossIntro(masuk stage 5).wav"
+dest_files=["res://.godot/imported/BossIntro(masuk stage 5).wav-ef8700b2dce35b9a6e55c21eb08d1b64.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
