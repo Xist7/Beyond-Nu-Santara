@@ -23,6 +23,11 @@ var jump_count: int = 0
 var DOUBLE_JUMP_MULTIPLIER = 0.8
 var ATTACK_ANIM_DURATION = 0.25  # sesuaikan dengan durasi animasi attack
 
+const TILE_SIZE = 16
+@export var VOID_DEATH_TILES: int = 20   # jatuh sejauh ini tanpa mendarat = mati
+var last_floor_y: float                  # posisi Y terakhir saat menginjak lantai
+var is_dead: bool = false
+
 const KNOCKBACK_FORCE = Vector2(250, -200)
 const BODY_CENTER = Vector2(0, -5)
 const SHOOT_RADIUS = 10
@@ -34,6 +39,7 @@ func _ready() -> void:
 	
 	hp_bar.max_value = MAX_HP_PLAYER
 	hp_bar.value = CURRENT_HP_PLAYER
+	last_floor_y = global_position.y
 
 
 func _physics_process(delta: float) -> void:
@@ -75,6 +81,24 @@ func _physics_process(delta: float) -> void:
 	_update_animation(abs(velocity.x) > 1.0)
 	_update_shoot_point()
 	move_and_slide()
+	_check_fall_death()
+
+
+# jatuh ke lubang (stage tanpa dasar): mati kalau jatuh terlalu jauh tanpa mendarat
+func _check_fall_death() -> void:
+	if is_on_floor():
+		last_floor_y = global_position.y
+		return
+	# makin ke bawah, nilai Y makin besar
+	var drop = global_position.y - last_floor_y
+	if drop > VOID_DEATH_TILES * TILE_SIZE:
+		_fall_die()
+
+
+func _fall_die() -> void:
+	CURRENT_HP_PLAYER = 0
+	hp_bar.value = 0
+	die(true)
 
 
 func _update_shoot_point() -> void:
@@ -115,6 +139,9 @@ func _update_animation(is_moving: bool) -> void:
 
 
 func take_damage(amount: int, damage_source_position: Vector2) -> void:
+	# sudah mati, abaikan serangan berikutnya
+	if is_dead:
+		return
 	CURRENT_HP_PLAYER -= amount
 	hp_bar.value = CURRENT_HP_PLAYER
 	apply_knockback(damage_source_position)
@@ -123,16 +150,55 @@ func take_damage(amount: int, damage_source_position: Vector2) -> void:
 		die()
 
 
-func die() -> void:
+func die(fell: bool = false) -> void:
+	if is_dead:
+		return
+	is_dead = true
 	set_physics_process(false)
+	velocity = Vector2.ZERO
+	await _play_death_animation(fell)
 	get_tree().current_scene.show_death_menu()
 
 
+# animasi mati: layar bergetar, kedip merah, terpental lalu memudar
+func _play_death_animation(fell: bool) -> void:
+	_shake_camera(3.0, 0.3)
+
+	var tw = create_tween()
+	for i in 3:
+		tw.tween_property(sprite, "modulate", Color(1, 0.2, 0.2), 0.08)
+		tw.tween_property(sprite, "modulate", Color.WHITE, 0.08)
+
+	# kalau mati karena jatuh, tidak perlu terpental
+	if not fell:
+		tw.tween_property(self, "position:y", position.y - 20, 0.2) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(self, "position:y", position.y + 10, 0.3) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(sprite, "modulate:a", 0.0, 0.3)
+
+	await tw.finished
+
+
+func _shake_camera(strength: float, duration: float) -> void:
+	var cam = get_node_or_null("Camera2D")
+	if cam == null:
+		return
+	var tw = create_tween()
+	for i in 6:
+		var shake = Vector2(randf_range(-strength, strength), randf_range(-strength, strength))
+		tw.tween_property(cam, "offset", shake, duration / 6)
+	tw.tween_property(cam, "offset", Vector2.ZERO, 0.05)
+
+
 func respawn() -> void:
+	is_dead = false
+	sprite.modulate = Color.WHITE
 	CURRENT_HP_PLAYER = MAX_HP_PLAYER
 	hp_bar.value = CURRENT_HP_PLAYER
 	velocity = Vector2.ZERO
 	global_position = spawn_point
+	last_floor_y = global_position.y
 
 
 func apply_knockback(source_pos: Vector2) -> void:
