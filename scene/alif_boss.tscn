@@ -549,7 +549,7 @@ height = 198.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=481779818]
 sprite_frames = SubResource("SpriteFrames_wp5od")
-animation = &"Attack"
+animation = &"Walk"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1682964452]
 position = Vector2(-2, -6)
@@ -565,3 +565,5 @@ offset_transform_scale = Vector2(1.4, 1.4)
 value = 100.0
 texture_under = ExtResource("2_ubhxa")
 texture_progress = ExtResource("3_sy4wq")
+
+[node name="AttackOrigin" type="Marker2D" parent="." unique_id=1388379296]
