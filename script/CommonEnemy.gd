@@ -21,6 +21,8 @@ func _ready() -> void:
 	hp_bar.value = current_HP
 	
 func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity += get_gravity() * delta
 	FloorCheck.target_position = Vector2(5 * direction, 6)
 	FloorCheck.force_raycast_update()
 	velocity.x = direction * move_speed
