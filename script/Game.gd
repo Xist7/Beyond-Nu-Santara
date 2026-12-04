@@ -46,7 +46,7 @@ func show_upgrade_choices(player: Node2D) -> void:
 	print("Showing upgrade choices")
 
 	reward_upgrade = player
-	upgrade_menu.show_upgrades()
+	upgrade_menu.show_upgrades(player)
 
 	get_tree().paused = true
 
