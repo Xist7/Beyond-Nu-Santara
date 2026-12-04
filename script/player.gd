@@ -24,7 +24,6 @@ var DOUBLE_JUMP_MULTIPLIER = 0.8
 var ATTACK_ANIM_DURATION = 0.25  # sesuaikan dengan durasi animasi attack
 
 const TILE_SIZE = 16
-@export var FALL_DEATH_TILES: int = 10   # mendarat dari ketinggian ini = mati
 @export var VOID_DEATH_TILES: int = 20   # jatuh sejauh ini tanpa mendarat = mati
 var last_floor_y: float                  # posisi Y terakhir saat menginjak lantai
 var is_dead: bool = false
@@ -85,16 +84,14 @@ func _physics_process(delta: float) -> void:
 	_check_fall_death()
 
 
+# jatuh ke lubang (stage tanpa dasar): mati kalau jatuh terlalu jauh tanpa mendarat
 func _check_fall_death() -> void:
+	if is_on_floor():
+		last_floor_y = global_position.y
+		return
 	# makin ke bawah, nilai Y makin besar
 	var drop = global_position.y - last_floor_y
-
-	if is_on_floor():
-		if drop > FALL_DEATH_TILES * TILE_SIZE:
-			_fall_die()
-			return
-		last_floor_y = global_position.y
-	elif drop > VOID_DEATH_TILES * TILE_SIZE:
+	if drop > VOID_DEATH_TILES * TILE_SIZE:
 		_fall_die()
 
 
