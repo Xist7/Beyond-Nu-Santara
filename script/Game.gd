@@ -50,6 +50,7 @@ func change_level(level: int, player: Node2D):
 	var spawn = get_node("Level" + str(level) + "/SpawnPoint")
 	player.global_position = spawn.global_position
 	player.spawn_point = spawn.global_position
+	player.last_floor_y = spawn.global_position.y
 
 func show_death_menu():
 	$UI/DeathMenu.visible = true
