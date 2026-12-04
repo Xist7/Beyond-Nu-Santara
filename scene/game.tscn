@@ -712,6 +712,7 @@ position = Vector2(298, 144)
 position = Vector2(290, 135)
 
 [node name="Level2" type="Node2D" parent="." unique_id=977275810]
+visible = false
 
 [node name="ParallaxBackground" type="ParallaxBackground" parent="Level2" unique_id=621698728]
 visible = false
