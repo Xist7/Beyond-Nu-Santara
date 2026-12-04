@@ -3,6 +3,11 @@ extends Node2D
 @onready var upgrade_menu: Control = $UI/UpgradeMenu
 var current_level = 1
 var reward_upgrade: Node2D
+const STAGE_MUSIC = preload("res://asset/music/suara in game/railgun_rain_nusantara.ogg")
+const BOSS_INTRO = preload("res://asset/music/boss battle/BossIntro(masuk stage 5).wav")
+const BOSS_LOOP = preload("res://asset/music/boss battle/BossMain(main loop).wav")
+
+@onready var bgm: AudioStreamPlayer = $BGM
 
 func _ready():
 	show_level(1)
@@ -24,6 +29,21 @@ func show_level(level):
 
 		if lvl.has_node("ParallaxBackground"):
 			lvl.get_node("ParallaxBackground").visible = aktif
+	play_level_music(level)
+			
+func play_level_music(level: int) -> void:
+	if level == 5:
+		bgm.stream = BOSS_INTRO
+		bgm.play()
+		await bgm.finished
+		if current_level == 5:
+			bgm.stream = BOSS_LOOP
+			bgm.play()
+	else:
+		if bgm.stream == STAGE_MUSIC and bgm.playing:
+			return
+		bgm.stream = STAGE_MUSIC
+		bgm.play()
 
 func change_level(level: int, player: Node2D):
 	show_level(level)
