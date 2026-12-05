@@ -39,11 +39,11 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	if not is_on_floor():
-		animated_sprite.play("jump")
+		animated_sprite.play("Jump")
 	elif abs(velocity.x) > 5:
-		animated_sprite.play("walk")
+		animated_sprite.play("Walk")
 	else:
-		animated_sprite.play("idle")
+		animated_sprite.play("Idle")
 
 
 func shoot_beam() -> void:

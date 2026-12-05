@@ -555,7 +555,7 @@ beam_scene = ExtResource("2_nicf2")
 position = Vector2(1, -1.1368684e-13)
 scale = Vector2(0.4189453, 0.46093753)
 sprite_frames = SubResource("SpriteFrames_wp5od")
-animation = &"Idle"
+animation = &"Walk"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1682964452]
 shape = SubResource("CapsuleShape2D_wp5od")
