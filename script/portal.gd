@@ -5,6 +5,9 @@ extends Area2D
 
 var entering := false
 
+const ENTER_SFX = preload("res://asset/music/shoot/678372__msx2plus__a-nice-big-zippy-zap.wav")
+const EXIT_SFX = preload("res://asset/sounds/power_up.wav")
+
 func _ready() -> void:
 	if boss:
 		visible = false
@@ -42,6 +45,8 @@ func _enter_portal(player: Node2D) -> void:
 
 	player.set_physics_process(false)
 	player.velocity = Vector2.ZERO
+	if game.has_method("play_sfx"):
+		game.play_sfx(ENTER_SFX)
 
 	# layar putih di atas semua (HUD)
 	var layer := CanvasLayer.new()
@@ -82,6 +87,8 @@ func _enter_portal(player: Node2D) -> void:
 	fade.tween_callback(layer.queue_free)
 
 	# 1. portal keluar membuka
+	if game.has_method("play_sfx"):
+		game.play_sfx(EXIT_SFX)
 	var out = exit_portal.create_tween()
 	out.tween_property(exit_portal, "scale", portal_scale, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# 2. player keluar: membesar dari kecil sambil berputar balik
