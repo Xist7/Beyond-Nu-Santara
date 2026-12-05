@@ -37,7 +37,15 @@ var attack_interrupted := false
 var is_teleporting := false
 var teleport_index := 0
 
+# tanda peringatan ditampilkan di layar (HUD), bukan di dunia game
+var warning_layer: CanvasLayer
+var active_warning: Node2D = null
+var warning_target: Vector2
+
 func _ready() -> void:
+	warning_layer = CanvasLayer.new()
+	add_child(warning_layer)
+
 	current_state = BossState.Entering
 
 	global_position = entry_point.global_position
@@ -140,11 +148,13 @@ func _show_telegraph(origin_pos: Vector2, direction: Vector2) -> Array:
 	line.add_point(origin_pos + direction * telegraph_length)
 	add_child(line)
 
-	# tanda peringatan di atas mulut naga
+	# tanda peringatan di layar, menunjuk posisi naga
 	var warning := _make_warning_sign()
-	warning.top_level = true
-	warning.global_position = origin_pos + Vector2(0, -25)
-	add_child(warning)
+	warning.scale = Vector2(2.5, 2.5)
+	warning_layer.add_child(warning)
+	active_warning = warning
+	warning_target = origin_pos
+	_update_warning_position()
 
 	# keduanya berkedip selama charge
 	for node in [line, warning]:
@@ -153,6 +163,23 @@ func _show_telegraph(origin_pos: Vector2, direction: Vector2) -> Array:
 		blink.tween_property(node, "modulate:a", 1.0, 0.1)
 
 	return [line, warning]
+
+
+func _process(_delta: float) -> void:
+	# kamera ikut player, jadi posisi tanda di layar perlu diperbarui terus
+	if is_instance_valid(active_warning):
+		_update_warning_position()
+
+
+# taruh tanda di posisi naga di layar; kalau naga di luar layar, tempel di pinggir layar
+func _update_warning_position() -> void:
+	var screen_size = get_viewport().get_visible_rect().size
+	var screen_pos = get_viewport().get_canvas_transform() * warning_target
+	screen_pos.y -= 60   # sedikit di atas mulut naga
+	var margin = 40.0
+	screen_pos.x = clamp(screen_pos.x, margin, screen_size.x - margin)
+	screen_pos.y = clamp(screen_pos.y, margin, screen_size.y - margin)
+	active_warning.position = screen_pos
 
 
 func _clear_telegraph(telegraph: Array) -> void:
