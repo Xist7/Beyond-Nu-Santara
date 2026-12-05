@@ -196,6 +196,12 @@ position = Vector2(134, 50)
 [node name="BeamOrigin3" type="Marker2D" parent="." unique_id=980090078]
 position = Vector2(134, 100)
 
+[node name="BeamOrigin4" type="Marker2D" parent="." unique_id=699485279]
+position = Vector2(240, -104)
+
+[node name="BeamOrigin5" type="Marker2D" parent="." unique_id=486576834]
+position = Vector2(439, -172)
+
 [node name="Boss2HP" type="TextureProgressBar" parent="." unique_id=647185553]
 offset_left = 25.0
 offset_top = -33.0

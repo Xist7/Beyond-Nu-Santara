@@ -23,9 +23,7 @@ var jump_count: int = 0
 var DOUBLE_JUMP_MULTIPLIER = 0.8
 var ATTACK_ANIM_DURATION = 0.25  # sesuaikan dengan durasi animasi attack
 
-const TILE_SIZE = 16
-@export var VOID_DEATH_TILES: int = 20   # jatuh sejauh ini tanpa mendarat = mati
-var last_floor_y: float                  # posisi Y terakhir saat menginjak lantai
+var void_y: float = INF   # batas bawah level, diatur Game.gd. Lewat sini = jatuh ke void
 var is_dead: bool = false
 
 const KNOCKBACK_FORCE = Vector2(250, -200)
@@ -39,7 +37,6 @@ func _ready() -> void:
 	
 	hp_bar.max_value = MAX_HP_PLAYER
 	hp_bar.value = CURRENT_HP_PLAYER
-	last_floor_y = global_position.y
 
 
 func _physics_process(delta: float) -> void:
@@ -84,14 +81,9 @@ func _physics_process(delta: float) -> void:
 	_check_fall_death()
 
 
-# jatuh ke lubang (stage tanpa dasar): mati kalau jatuh terlalu jauh tanpa mendarat
+# jatuh ke void: mati hanya kalau sudah lewat di bawah block paling bawah level
 func _check_fall_death() -> void:
-	if is_on_floor():
-		last_floor_y = global_position.y
-		return
-	# makin ke bawah, nilai Y makin besar
-	var drop = global_position.y - last_floor_y
-	if drop > VOID_DEATH_TILES * TILE_SIZE:
+	if global_position.y > void_y:
 		_fall_die()
 
 
@@ -198,7 +190,6 @@ func respawn() -> void:
 	hp_bar.value = CURRENT_HP_PLAYER
 	velocity = Vector2.ZERO
 	global_position = spawn_point
-	last_floor_y = global_position.y
 
 
 func apply_knockback(source_pos: Vector2) -> void:
@@ -266,4 +257,4 @@ func apply_upgrade(upgrade_id: String) -> void:
 			hp_bar.value = CURRENT_HP_PLAYER
 
 		"jump":
-			JUMP_VELOCITY -= 100
+			JUMP_VELOCITY -= 40
