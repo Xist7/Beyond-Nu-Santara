@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bkjt0o2p2hqxl"
+path="res://.godot/imported/take damage.ogg-edef5d9adcde009601990c4269f1e88e.oggvorbisstr"
+
+[deps]
+
+source_file="res://asset/music/take damage.ogg"
+dest_files=["res://.godot/imported/take damage.ogg-edef5d9adcde009601990c4269f1e88e.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
