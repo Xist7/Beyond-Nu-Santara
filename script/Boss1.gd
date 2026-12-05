@@ -15,6 +15,11 @@ var direction: float = 1.0
 var can_damage: bool = true
 var is_dead: bool = false
 
+# suara serangan (sementara pakai aset yang ada, nanti bisa diganti punya Wafi)
+const JUMP_SFX = preload("res://asset/sounds/jump.wav")
+const LAND_SFX = preload("res://asset/sounds/explosion.wav")
+const WINDUP_SFX = preload("res://asset/sounds/hurt.wav")
+const CHARGE_SFX = preload("res://asset/music/shoot/435496__etcd_09__zap-clap.wav")
 const DIE_SFX = preload("res://asset/sounds/explosion.wav")
 const DIE_SHEET = preload("res://asset/sprites/Boss/Blue_Golem/Golem_1_die.png")
 const DIE_FRAME_SIZE = Vector2(90, 64)
@@ -52,6 +57,7 @@ func _physics_process(delta: float) -> void:
 					if action == 0:
 						state = BossState.JUMP
 						velocity.y = - jump_force
+						_sfx(JUMP_SFX, 0.6)
 					else:
 						var player = get_tree().get_first_node_in_group("player")
 						if player:
@@ -60,6 +66,7 @@ func _physics_process(delta: float) -> void:
 								direction = 1.0
 						state = BossState.WINDUP
 						state_timer = windup_duration
+						_sfx(WINDUP_SFX, 0.5)
 
 			BossState.JUMP:
 				velocity.x = direction * move_speed
@@ -75,6 +82,7 @@ func _physics_process(delta: float) -> void:
 					sprite.play()
 					state = BossState.CHARGE
 					state_timer = charge_duration
+					_sfx(CHARGE_SFX, 0.6)
 
 			BossState.CHARGE:
 				velocity.x = direction * charge_speed
@@ -83,6 +91,14 @@ func _physics_process(delta: float) -> void:
 					state = BossState.PATROL
 					action_timer = 0.8
 	
+	# ujung platform: jangan terjun keluar arena
+	if is_on_floor() and state != BossState.JUMP and not _floor_ahead():
+		velocity.x = 0.0
+		if state == BossState.CHARGE:
+			state = BossState.PATROL
+			action_timer = 0.8
+		direction *= -1.0
+
 	move_and_slide()
 	if is_on_wall():
 		if state == BossState.CHARGE:
@@ -92,6 +108,7 @@ func _physics_process(delta: float) -> void:
 	
 	if state == BossState.JUMP and is_on_floor() and velocity.y >= 0.0:
 		state = BossState.PATROL
+		_sfx(LAND_SFX, 0.7, -6.0)
 		action_timer = 0.8
 	sprite.flip_h = direction < 0
 
@@ -159,3 +176,21 @@ func start_damage_cooldown() -> void:
 	for body in $Area2D.get_overlapping_bodies():
 		if body.is_in_group("player"):
 			_on_area_2d_body_entered(body)
+
+
+# putar suara serangan lewat Game.play_sfx (nada & volume bisa diatur)
+func _sfx(stream: AudioStream, pitch: float = 1.0, volume_db: float = 0.0) -> void:
+	var game = get_tree().current_scene
+	if game and game.has_method("play_sfx"):
+		game.play_sfx(stream, pitch, volume_db)
+
+
+# cek ada lantai sedikit di depan kaki golem (arah jalan sekarang)
+func _floor_ahead() -> bool:
+	var body: CollisionShape2D = $CollisionShape2D
+	var radius: float = body.shape.radius if body.shape is CircleShape2D else 16.0
+	var from := body.global_position + Vector2(direction * (radius + 6.0), 0)
+	var to := from + Vector2(0, radius + 24.0)
+	var query := PhysicsRayQueryParameters2D.create(from, to)
+	query.exclude = [get_rid()]
+	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()

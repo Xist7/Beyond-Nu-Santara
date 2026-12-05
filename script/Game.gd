@@ -50,6 +50,20 @@ func _ready():
 	add_child(click_sfx)
 	upgrade_menu.upgrade_selected.connect(_on_upgrade_selected)
 
+	# HP bar boss: sesuaikan dengan area merah gambar HP_Front
+	for path in ["Level2/Boss1/Boss1HP", "Level4/DragonBoss/Boss2HP", "Level5/AlifBoss/Boss3HP"]:
+		if has_node(path):
+			fit_hp_bar(get_node(path))
+
+	# nama karakter di atas kepala (nama dari GDD)
+	add_name_tag($Player, "NAVARA UCUP", Vector2(0, -34))
+	if has_node("Level2/Boss1"):
+		add_name_tag($Level2/Boss1, "GOLEM", $Level2/Boss1/CollisionShape2D.position + Vector2(0, -33))
+	if has_node("Level4/DragonBoss"):
+		add_name_tag($Level4/DragonBoss, "NAGA", Vector2(57, -40))
+	if has_node("Level5/AlifBoss"):
+		add_name_tag($Level5/AlifBoss, "ALIF MAGOTO", Vector2(7, -70))
+
 	# menu pause (Esc)
 	var pause_menu := Control.new()
 	pause_menu.set_script(PAUSE_MENU_SCRIPT)
@@ -114,9 +128,11 @@ func show_death_menu():
 
 
 # putar suara sekali; aman dipakai walau node pemanggilnya langsung dihapus / game di-pause
-func play_sfx(stream: AudioStream) -> AudioStreamPlayer:
+func play_sfx(stream: AudioStream, pitch: float = 1.0, volume_db: float = 0.0) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
+	p.pitch_scale = pitch
+	p.volume_db = volume_db
 	p.bus = &"SFX"
 	p.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(p)
@@ -157,3 +173,42 @@ func _on_upgrade_selected(upgrade_id: String) -> void:
 	upgrade_menu.visible = false
 	reward_upgrade = null
 	get_tree().paused = false
+
+
+const NAME_FONT = preload("res://asset/fonts/PressStart2P-Regular.ttf")
+
+# label nama kecil di atas karakter, posisi relatif ke node karakter
+func add_name_tag(target: Node2D, text: String, offset: Vector2) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font", NAME_FONT)
+	label.add_theme_font_size_override("font_size", 8)
+	label.add_theme_color_override("font_color", Color(1, 1, 1))
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	label.add_theme_constant_override("outline_size", 4)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.z_index = 2
+	label.scale = Vector2(0.5, 0.5)
+	target.add_child(label)
+	# tengahkan label di atas titik offset
+	var size := label.get_minimum_size()
+	label.position = offset - Vector2(size.x, size.y) * 0.25
+	return label
+
+
+# gambar HP_Front (64 px) cuma berisi merah di px 15-49; sisanya transparan.
+# TextureProgressBar mengisi dari ujung gambar, jadi tanpa ini bar terlihat
+# kosong padahal HP boss masih ~20%. Rentang nilai digeser supaya
+# HP 0 = ujung kiri merah, HP penuh = ujung kanan merah.
+const HP_TEX_WIDTH = 64.0
+const HP_FILL_LEFT = 15.0
+const HP_FILL_RIGHT = 49.0
+
+func fit_hp_bar(bar: Range, max_hp: float = -1.0) -> void:
+	if max_hp < 0:
+		max_hp = bar.max_value
+	var fill := HP_FILL_RIGHT - HP_FILL_LEFT
+	var current := bar.value
+	bar.min_value = -max_hp * HP_FILL_LEFT / fill
+	bar.max_value = max_hp * (HP_TEX_WIDTH - HP_FILL_LEFT) / fill
+	bar.value = current
