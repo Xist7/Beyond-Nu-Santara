@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cwyj7bj5ungt0"]
 
 [ext_resource type="Texture2D" uid="uid://cccgsq4v7wp5e" path="res://asset/sprites/Boss/alifmagoto/Alif Magoto-attack.png" id="1_b4nuw"]
+[ext_resource type="Script" uid="uid://b8fj0oi6cvvno" path="res://script/AlifBoss.gd" id="1_ihnvu"]
 [ext_resource type="Texture2D" uid="uid://cj7q7w6gloe60" path="res://asset/sprites/Boss/alifmagoto/Alif Magoto-idle-v1.png" id="1_q522q"]
 [ext_resource type="Texture2D" uid="uid://mifmcpfjsurl" path="res://asset/sprites/HP_Back.png" id="2_ubhxa"]
 [ext_resource type="Texture2D" uid="uid://cdallmksn8ksx" path="res://asset/sprites/Boss/alifmagoto/Alif Magoto-jump-v1.png" id="3_ihnvu"]
@@ -542,28 +543,42 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_wp5od"]
-radius = 50.0
-height = 198.0
+radius = 17.0
+height = 86.0
 
 [node name="AlifBoss" type="CharacterBody2D" unique_id=2069495105]
+script = ExtResource("1_ihnvu")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=481779818]
+position = Vector2(1, -1.1368684e-13)
+scale = Vector2(0.4189453, 0.46093753)
 sprite_frames = SubResource("SpriteFrames_wp5od")
-animation = &"Walk"
+animation = &"Idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1682964452]
-position = Vector2(-2, -6)
 shape = SubResource("CapsuleShape2D_wp5od")
 
 [node name="Boss3HP" type="TextureProgressBar" parent="." unique_id=243171560]
-offset_left = -31.0
-offset_top = -116.0
-offset_right = 33.0
-offset_bottom = -76.0
+offset_left = -25.0
+offset_top = -58.0
+offset_right = 39.0
+offset_bottom = -18.0
+scale = Vector2(0.8, 0.8)
 offset_transform_enabled = true
 offset_transform_scale = Vector2(1.4, 1.4)
 value = 100.0
 texture_under = ExtResource("2_ubhxa")
 texture_progress = ExtResource("3_sy4wq")
+metadata/_edit_use_anchors_ = true
 
 [node name="AttackOrigin" type="Marker2D" parent="." unique_id=1388379296]
+position = Vector2(92, -2)
+
+[node name="BeamWarning" type="Line2D" parent="." unique_id=304423875]
+visible = false
+points = PackedVector2Array(0, 0, 300, 0)
+default_color = Color(0.9350858, 0.00080301345, 0.9492853, 1)
+
+[node name="BeamAttackTimer" type="Timer" parent="." unique_id=1402296387]
+wait_time = 3.0
+autostart = true

@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://kea72c0a2s2r"]
+
+[ext_resource type="Script" uid="uid://bkqylaw2hkpth" path="res://script/boss_3_beam.gd" id="1_205oc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_k56px"]
+size = Vector2(8, 13)
+
+[node name="Boss3Beam" type="Area2D" unique_id=264510357]
+script = ExtResource("1_205oc")
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=1693496462]
+color = Color(0.897472, 0.47292733, 0.7450933, 1)
+polygon = PackedVector2Array(0, -8, 10, -8, 9.999998, -0.5221214, 10, 7, 0, 7)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=966458588]
+position = Vector2(5, -0.5)
+shape = SubResource("RectangleShape2D_k56px")
