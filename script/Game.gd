@@ -8,6 +8,9 @@ const BOSS_INTRO = preload("res://asset/music/boss battle/BossIntro(masuk stage 
 const BOSS_LOOP = preload("res://asset/music/boss battle/BossMain(main loop).wav")
 
 @onready var bgm: AudioStreamPlayer = $BGM
+const TOUCH_SFX = preload("res://asset/music/menu/Touch Menu.wav")
+const BACK_SFX = preload("res://asset/music/menu/Back Touch menu.wav")
+var click_sfx: AudioStreamPlayer
 
 func _ready():
 	show_level(1)
@@ -15,6 +18,11 @@ func _ready():
 	$UI.visible = true
 	
 	upgrade_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	# suara klik tombol, tetap bunyi walau game di-pause
+	click_sfx = AudioStreamPlayer.new()
+	click_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(click_sfx)
 	upgrade_menu.upgrade_selected.connect(_on_upgrade_selected)
 
 func show_level(level):
@@ -29,7 +37,18 @@ func show_level(level):
 
 		if lvl.has_node("ParallaxBackground"):
 			lvl.get_node("ParallaxBackground").visible = aktif
+
+		if aktif:
+			_set_void_limit(lvl)
 	play_level_music(level)
+
+
+# batas void = sedikit di bawah block paling bawah di level ini
+func _set_void_limit(lvl: Node) -> void:
+	var tiles: TileMapLayer = lvl.get_node("TileLayer")
+	var rect := tiles.get_used_rect()
+	var bottom := tiles.to_global(tiles.map_to_local(Vector2i(0, rect.end.y)))
+	$Player.void_y = bottom.y + 100
 			
 func play_level_music(level: int) -> void:
 	if level == 5:
@@ -50,17 +69,26 @@ func change_level(level: int, player: Node2D):
 	var spawn = get_node("Level" + str(level) + "/SpawnPoint")
 	player.global_position = spawn.global_position
 	player.spawn_point = spawn.global_position
-	player.last_floor_y = spawn.global_position.y
+	# masuk level baru: darah penuh
+	player.CURRENT_HP_PLAYER = player.MAX_HP_PLAYER
+	player.hp_bar.value = player.CURRENT_HP_PLAYER
 
 func show_death_menu():
 	$UI/DeathMenu.visible = true
 
+func play_click(stream: AudioStream) -> void:
+	click_sfx.stream = stream
+	click_sfx.play()
+
 func _on_button_pressed() -> void:
+	play_click(TOUCH_SFX)
 	$UI/DeathMenu.visible = false
 	$Player.respawn()
 	$Player.set_physics_process(true)
 
 func _on_button_2_pressed() -> void:
+	play_click(BACK_SFX)
+	await click_sfx.finished
 	get_tree().change_scene_to_file("res://scene/Main menu.tscn")
 
 func show_upgrade_choices(player: Node2D) -> void:

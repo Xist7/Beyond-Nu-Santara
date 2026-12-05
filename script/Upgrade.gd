@@ -53,6 +53,8 @@ const UPGRADE_COLORS = {
 	"max_hp": Color("#c8402e")           
 }
 
+const CARD_SIZE = Vector2(193, 349)   # ukuran asli gambar kartu di asset/UP_Card
+
 var target_player: Node2D
 var effect_tween: Tween
 var is_animating: bool = false
@@ -72,8 +74,12 @@ func _ready() -> void:
 	for i in range(3):
 		cards[i].scale = Vector2.ONE
 		cards[i].modulate.a = 1.0
-		cards[i].pivot_offset = cards[i].custom_minimum_size / 2
-		cards[i].custom_minimum_size = Vector2(150, 271)
+		# tampil di ukuran asli gambar (1:1) supaya tulisan pixel-art tetap tajam
+		cards[i].custom_minimum_size = CARD_SIZE
+		cards[i].pivot_offset = CARD_SIZE / 2
+		for style in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+			cards[i].add_theme_stylebox_override(style, StyleBoxEmpty.new())
+		cards[i].icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cards[i].flat = true
 		cards[i].pressed.connect(func(): select_upgrade(i))
 		cards[i].mouse_entered.connect(func(): _preview_effect(i))
@@ -94,15 +100,33 @@ func show_upgrades(player: Node2D) -> void:
 	for i in range(3):
 		cards[i].text = ""
 		cards[i].icon = load(selected_upgrades[i]["image"])
-		cards[i].expand_icon = true
+		cards[i].expand_icon = false
 
 	visible = true
+	_play_cards_appear(cards)
+
+# kartu muncul satu per satu: dari kecil & transparan, naik sedikit lalu membal
+func _play_cards_appear(cards: Array) -> void:
+	is_animating = true
+	for card in cards:
+		card.scale = Vector2(0.3, 0.3)
+		card.modulate.a = 0.0
+	await get_tree().process_frame   # tunggu layout supaya ukuran kartu benar
+	var tw = create_tween().set_parallel()
+	for i in cards.size():
+		var card: Button = cards[i]
+		card.pivot_offset = card.size / 2
+		var delay = 0.3 + i * 0.12   # jeda sebentar setelah boss mati
+		tw.tween_property(card, "scale", Vector2.ONE, 0.35).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(card, "modulate:a", 1.0, 0.25).set_delay(delay)
+	await tw.finished
+	is_animating = false
 
 func _position_cards() -> void:
 	var screen_size = get_viewport_rect().size
 	var player_pos = target_player.get_global_transform_with_canvas().origin
 
-	var card_size = Vector2(150, 271)
+	var card_size = CARD_SIZE
 	var row_width = card_size.x * 3 + 8
 	var gap = 40.0
 
@@ -123,6 +147,9 @@ func select_upgrade(index: int) -> void:
 	if is_animating:
 		return
 	is_animating = true
+	var game = get_tree().current_scene
+	if game.has_method("play_click"):
+		game.play_click(game.TOUCH_SFX)
 	var upgrade = selected_upgrades[index]
 	_clear_effect()
 	await _play_orb_animation(index, upgrade["id"])
@@ -164,12 +191,18 @@ func _apply_effect(upgrade_id: String) -> void:
 	if sprite == null:
 		return
 	var color = UPGRADE_COLORS.get(upgrade_id, Color.WHITE)
+	var glow = Color(color.r * 1.6, color.g * 1.6, color.b * 1.6, 1.0)   # lebih terang dari aslinya
 	var normal_scale = sprite.scale
-	sprite.modulate = color * 1.5   # lebih terang dari warna aslinya
+	sprite.modulate = glow
 	effect_tween = create_tween()
+	# badan membesar sebentar saat jiwa masuk
 	effect_tween.tween_property(sprite, "scale", normal_scale * 1.3, 0.15)
 	effect_tween.tween_property(sprite, "scale", normal_scale, 0.15)
-	effect_tween.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.5)
+	# badan menyala warna atribut beberapa kali, lalu pelan-pelan kembali normal
+	for i in 3:
+		effect_tween.tween_property(sprite, "modulate", color, 0.25)
+		effect_tween.tween_property(sprite, "modulate", glow, 0.25)
+	effect_tween.tween_property(sprite, "modulate", Color.WHITE, 0.6)
 
 	# kartu berubah jadi bulatan cahaya lalu masuk ke tubuh karakter
 func _play_orb_animation(index: int, upgrade_id: String) -> void:
