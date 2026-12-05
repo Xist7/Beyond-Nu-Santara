@@ -26,7 +26,8 @@ var ATTACK_ANIM_DURATION = 0.25  # sesuaikan dengan durasi animasi attack
 var void_y: float = INF   # batas bawah level, diatur Game.gd. Lewat sini = jatuh ke void
 var is_dead: bool = false
 
-const JUMP_SFX = preload("res://asset/sounds/jump.wav")
+const JUMP_SFX = preload("res://asset/music/jump.wav")   # dari Wafi
+const HURT_SFX = preload("res://asset/music/take damage.ogg")   # dari Wafi
 var jump_player: AudioStreamPlayer
 const DEATH_SFX = preload("res://asset/music/death/(char death).wav")
 const KNOCKBACK_FORCE = Vector2(250, -200)
@@ -146,6 +147,10 @@ func take_damage(amount: int, damage_source_position: Vector2) -> void:
 		return
 	CURRENT_HP_PLAYER -= amount
 	hp_bar.value = CURRENT_HP_PLAYER
+	if CURRENT_HP_PLAYER > 0:
+		var game = get_tree().current_scene
+		if game.has_method("play_sfx"):
+			game.play_sfx(HURT_SFX)
 	apply_knockback(damage_source_position)
 	
 	if CURRENT_HP_PLAYER <= 0:

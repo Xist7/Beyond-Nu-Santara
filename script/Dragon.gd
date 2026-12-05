@@ -32,6 +32,12 @@ enum BossState {
 @export var spray_speed: float = 220.0
 
 const FIREBALL_SCRIPT = preload("res://script/DragonFireball.gd")
+# suara serangan
+const LASER_CHARGE_SFX = preload("res://asset/music/shoot/219622__ani_music__little-zap-zaps_1a.wav")
+const LASER_FIRE_SFX = preload("res://asset/music/shoot/435496__etcd_09__zap-clap.wav")
+const SPRAY_SFX = preload("res://asset/sounds/power_up.wav")
+const VANISH_SFX = preload("res://asset/music/menu/Back Touch menu.wav")
+const APPEAR_SFX = preload("res://asset/music/menu/Touch Menu.wav")
 const DIE_SFX = preload("res://asset/sounds/explosion.wav")
 const SPRAY_ALERT_COLOR = Color(0.3, 0.75, 1.0, 0.8)   # biru, sama dengan bola energi
 
@@ -107,7 +113,7 @@ func start_attack_loop() -> void:
 				await start_beam_attack()
 
 		# fase 2: setelah tiap rangkaian tembakan, pindah ke sisi lain arena
-		if current_state != BossState.Dead and is_phase_two():
+		if current_state != BossState.Dead and is_phase_two() and _player_alive():
 			await teleport_to_next_side()
 
 		await get_tree().create_timer(beam_cooldown).timeout
@@ -136,6 +142,7 @@ func start_beam_attack() -> void:
 		charge_sphere.global_position = origin.global_position
 		charge_sphere.show()
 		charge_sphere.play("Charging")
+		_sfx(LASER_CHARGE_SFX)
 
 		# peringatan: tanda ⚠ + jalur tembakan berkedip
 		var telegraph = _show_telegraph(origin.global_position, target_direction)
@@ -160,6 +167,7 @@ func start_beam_attack() -> void:
 		current_beam = beam
 
 		beam.call("activate")
+		_sfx(LASER_FIRE_SFX, 0.8)
 
 		var beam_duration = beam.get("duration")
 
@@ -204,6 +212,7 @@ func start_spray_attack() -> void:
 
 
 func _fire_spray(from: Vector2, center_dir: Vector2) -> void:
+	_sfx(SPRAY_SFX, 1.3)
 	for i in spray_count:
 		# sebar rata dari sisi kiri ke kanan kipas
 		var t = 0.0 if spray_count == 1 else float(i) / (spray_count - 1) - 0.5
@@ -238,6 +247,7 @@ func teleport_to_next_side() -> void:
 	teleport_index += 1
 
 	var tw = create_tween()
+	_sfx(VANISH_SFX, 0.7)
 	tw.tween_property(self, "modulate:a", 0.0, 0.3)
 	await tw.finished
 
@@ -245,6 +255,7 @@ func teleport_to_next_side() -> void:
 	_face_player()
 
 	tw = create_tween()
+	_sfx(APPEAR_SFX, 0.7)
 	tw.tween_property(self, "modulate:a", 1.0, 0.3)
 	await tw.finished
 
@@ -413,3 +424,10 @@ func on_beam_hit(beam: Area2D) -> void:
 		beam.queue_free()
 
 	current_beam = null
+
+
+# putar suara serangan lewat Game.play_sfx (nada & volume bisa diatur)
+func _sfx(stream: AudioStream, pitch: float = 1.0, volume_db: float = 0.0) -> void:
+	var game = get_tree().current_scene
+	if game and game.has_method("play_sfx"):
+		game.play_sfx(stream, pitch, volume_db)
