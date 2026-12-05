@@ -266,4 +266,4 @@ func apply_upgrade(upgrade_id: String) -> void:
 			hp_bar.value = CURRENT_HP_PLAYER
 
 		"jump":
-			JUMP_VELOCITY -= 100
+			JUMP_VELOCITY -= 40

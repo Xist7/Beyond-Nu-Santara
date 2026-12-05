@@ -37,7 +37,7 @@ var upgrades = [
 	{
 		"id" : "jump",
 		"name" : "High Jump",
-		"description" : "Jump Height +100",
+		"description" : "Jump Height +40",
 		"image": "res://asset/UP_Card/cardHighJump.png"
 	}
 ]

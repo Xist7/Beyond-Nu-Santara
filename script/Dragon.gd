@@ -19,6 +19,7 @@ enum BossState {
 @export var charge_time: float = 1.0
 @export var beam_gap: float = 0.35
 @export var beam_cooldown: float = 1.5
+@export var telegraph_length: float = 1200.0   # samakan dengan beam_length di DragonBeam
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var charge_sphere: AnimatedSprite2D = $ChargeSphere
@@ -93,8 +94,12 @@ func start_beam_attack() -> void:
 		charge_sphere.show()
 		charge_sphere.play("Charging")
 
+		# peringatan: tanda ⚠ + jalur tembakan berkedip
+		var telegraph = _show_telegraph(origin.global_position, target_direction)
 
 		await get_tree().create_timer(charge_time).timeout
+
+		_clear_telegraph(telegraph)
 
 		if attack_interrupted:
 			break
@@ -124,6 +129,64 @@ func start_beam_attack() -> void:
 		current_beam = null
 
 	charge_sphere.hide()
+
+func _show_telegraph(origin_pos: Vector2, direction: Vector2) -> Array:
+	# garis jalur tembakan
+	var line := Line2D.new()
+	line.top_level = true   # pakai koordinat global, tapi ikut terhapus bersama naga
+	line.width = 3.0
+	line.default_color = Color(1, 0.2, 0.2, 0.8)
+	line.add_point(origin_pos)
+	line.add_point(origin_pos + direction * telegraph_length)
+	add_child(line)
+
+	# tanda peringatan di atas mulut naga
+	var warning := _make_warning_sign()
+	warning.top_level = true
+	warning.global_position = origin_pos + Vector2(0, -25)
+	add_child(warning)
+
+	# keduanya berkedip selama charge
+	for node in [line, warning]:
+		var blink = node.create_tween().set_loops()
+		blink.tween_property(node, "modulate:a", 0.15, 0.1)
+		blink.tween_property(node, "modulate:a", 1.0, 0.1)
+
+	return [line, warning]
+
+
+func _clear_telegraph(telegraph: Array) -> void:
+	for node in telegraph:
+		if is_instance_valid(node):
+			node.queue_free()
+
+
+# segitiga kuning dengan tanda seru
+func _make_warning_sign() -> Node2D:
+	var warning_sign := Node2D.new()
+
+	var outline := Polygon2D.new()
+	outline.polygon = PackedVector2Array([Vector2(0, -14), Vector2(13, 9), Vector2(-13, 9)])
+	outline.color = Color(0.25, 0.1, 0.0)
+	warning_sign.add_child(outline)
+
+	var triangle := Polygon2D.new()
+	triangle.polygon = PackedVector2Array([Vector2(0, -11), Vector2(10, 7), Vector2(-10, 7)])
+	triangle.color = Color(1, 0.85, 0.1)
+	warning_sign.add_child(triangle)
+
+	var bar := Polygon2D.new()
+	bar.polygon = PackedVector2Array([Vector2(-1.5, -6), Vector2(1.5, -6), Vector2(1.5, 1), Vector2(-1.5, 1)])
+	bar.color = Color.BLACK
+	warning_sign.add_child(bar)
+
+	var dot := Polygon2D.new()
+	dot.polygon = PackedVector2Array([Vector2(-1.5, 3), Vector2(1.5, 3), Vector2(1.5, 5.5), Vector2(-1.5, 5.5)])
+	dot.color = Color.BLACK
+	warning_sign.add_child(dot)
+
+	return warning_sign
+
 
 func on_beam_hit(beam: Area2D) -> void:
 	if attack_interrupted:
