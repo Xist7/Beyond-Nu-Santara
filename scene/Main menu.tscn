@@ -60,10 +60,12 @@ grow_horizontal = 2
 text = "Beyond Nu-Santara"
 
 [node name="BGM" type="AudioStreamPlayer" parent="." unique_id=1730452981]
+bus = &"Music"
 stream = ExtResource("2_bgm")
 autoplay = true
 
 [node name="ClickSFX" type="AudioStreamPlayer" parent="." unique_id=884213706]
+bus = &"SFX"
 stream = ExtResource("3_click")
 
 [connection signal="pressed" from="MenuContainer/Button" to="." method="_on_button_pressed"]

@@ -73,7 +73,7 @@ animations = [{
 radius = 18.788294
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_wp5od"]
-radius = 17.117243
+radius = 24.0
 
 [node name="Boss1" type="CharacterBody2D" unique_id=802908403]
 script = ExtResource("1_ilt14")

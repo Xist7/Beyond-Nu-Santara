@@ -12,18 +12,36 @@ const TOUCH_SFX = preload("res://asset/music/menu/Touch Menu.wav")
 const BACK_SFX = preload("res://asset/music/menu/Back Touch menu.wav")
 var click_sfx: AudioStreamPlayer
 
+const MenuStyle = preload("res://script/MenuStyle.gd")
+const PAUSE_MENU_SCRIPT = preload("res://script/PauseMenu.gd")
+
 func _ready():
-	show_level(1)
+	# Restart dari pause menu: mulai lagi di level yang sama
+	var start_level = Settings.restart_level
+	Settings.restart_level = 1
+	if start_level > 1:
+		change_level(start_level, $Player)
+	else:
+		show_level(1)
 	$UI/DeathMenu.visible = false
+	MenuStyle.skin($UI/DeathMenu/VBoxContainer/Button, "RespawnButton.png")
+	MenuStyle.skin($UI/DeathMenu/VBoxContainer/Button2, "MainMenuButton.png")
+	$UI/DeathMenu/VBoxContainer.add_theme_constant_override("separation", 8)
 	$UI.visible = true
 	
 	upgrade_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 
 	# suara klik tombol, tetap bunyi walau game di-pause
 	click_sfx = AudioStreamPlayer.new()
+	click_sfx.bus = &"SFX"
 	click_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(click_sfx)
 	upgrade_menu.upgrade_selected.connect(_on_upgrade_selected)
+
+	# menu pause (Esc)
+	var pause_menu := Control.new()
+	pause_menu.set_script(PAUSE_MENU_SCRIPT)
+	$UI.add_child(pause_menu)
 
 func show_level(level):
 	current_level = level

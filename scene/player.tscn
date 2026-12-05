@@ -230,4 +230,5 @@ metadata/_edit_use_anchors_ = true
 position = Vector2(2, 0)
 
 [node name="ShootSFX" type="AudioStreamPlayer" parent="." unique_id=1592037746]
+bus = &"SFX"
 stream = ExtResource("5_shoot")
