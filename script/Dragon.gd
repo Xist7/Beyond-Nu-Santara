@@ -32,6 +32,7 @@ enum BossState {
 @export var spray_speed: float = 220.0
 
 const FIREBALL_SCRIPT = preload("res://script/DragonFireball.gd")
+const DIE_SFX = preload("res://asset/sounds/explosion.wav")
 const SPRAY_ALERT_COLOR = Color(0.3, 0.75, 1.0, 0.8)   # biru, sama dengan bola energi
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -278,12 +279,34 @@ func take_damage(amount: int, _damage_source_position: Vector2 = Vector2.ZERO) -
 		die()
 
 
+# animasi mati: kedip putih-merah sambil bergetar, lalu jatuh dan memudar
 func die() -> void:
 	current_state = BossState.Dead
+	var game_node = get_tree().current_scene
+	if game_node.has_method("play_sfx"):
+		game_node.play_sfx(DIE_SFX)
 	attack_interrupted = true
 	charge_sphere.hide()
+	hp_bar.visible = false
 	if is_instance_valid(current_beam):
 		current_beam.queue_free()
+	if is_instance_valid(active_warning):
+		active_warning.queue_free()
+	$CollisionShape2D.set_deferred("disabled", true)
+
+	var base_pos = sprite.position
+	var tw = create_tween()
+	for i in 8:
+		var shake = Vector2(randf_range(-4, 4), randf_range(-3, 3))
+		tw.tween_property(sprite, "position", base_pos + shake, 0.06)
+		tw.parallel().tween_property(sprite, "modulate", Color(3, 3, 3) if i % 2 == 0 else Color(1, 0.3, 0.3), 0.06)
+	tw.tween_property(sprite, "position", base_pos, 0.05)
+	tw.parallel().tween_property(sprite, "modulate", Color(1, 0.4, 0.4), 0.05)
+	# jatuh sambil miring dan memudar
+	tw.tween_property(sprite, "position:y", base_pos.y + 80, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(sprite, "rotation", deg_to_rad(25 if sprite.flip_h else -25), 0.9)
+	tw.parallel().tween_property(sprite, "modulate:a", 0.0, 0.9)
+	await tw.finished
 
 	var game = get_tree().current_scene
 	if is_instance_valid(player) and game.has_method("show_upgrade_choices"):

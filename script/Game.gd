@@ -11,6 +11,9 @@ const BOSS_LOOP = preload("res://asset/music/boss battle/BossMain(main loop).wav
 const TOUCH_SFX = preload("res://asset/music/menu/Touch Menu.wav")
 const BACK_SFX = preload("res://asset/music/menu/Back Touch menu.wav")
 var click_sfx: AudioStreamPlayer
+const WIN_JINGLE = preload("res://asset/music/boss battle/Win Jingled(win).wav")
+const GAMEOVER_SFX = preload("res://asset/music/death/GAMEOVER(menu death).wav")
+var gameover_player: AudioStreamPlayer
 
 const MenuStyle = preload("res://script/MenuStyle.gd")
 const STAGE_BANNER_SCRIPT = preload("res://script/StageBanner.gd")
@@ -107,12 +110,28 @@ func change_level(level: int, player: Node2D):
 
 func show_death_menu():
 	$UI/DeathMenu.visible = true
+	gameover_player = play_sfx(GAMEOVER_SFX)
+
+
+# putar suara sekali; aman dipakai walau node pemanggilnya langsung dihapus / game di-pause
+func play_sfx(stream: AudioStream) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.bus = &"SFX"
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+	return p
 
 func play_click(stream: AudioStream) -> void:
 	click_sfx.stream = stream
 	click_sfx.play()
 
 func _on_button_pressed() -> void:
+	# respawn: suara game over dihentikan
+	if is_instance_valid(gameover_player):
+		gameover_player.queue_free()
 	play_click(TOUCH_SFX)
 	$UI/DeathMenu.visible = false
 	$Player.respawn()
@@ -127,6 +146,7 @@ func show_upgrade_choices(player: Node2D) -> void:
 	print("Showing upgrade choices")
 
 	reward_upgrade = player
+	play_sfx(WIN_JINGLE)
 	upgrade_menu.show_upgrades(player)
 
 	get_tree().paused = true

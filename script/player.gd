@@ -26,6 +26,7 @@ var ATTACK_ANIM_DURATION = 0.25  # sesuaikan dengan durasi animasi attack
 var void_y: float = INF   # batas bawah level, diatur Game.gd. Lewat sini = jatuh ke void
 var is_dead: bool = false
 
+const DEATH_SFX = preload("res://asset/music/death/(char death).wav")
 const KNOCKBACK_FORCE = Vector2(250, -200)
 const BODY_CENTER = Vector2(0, -5)
 const SHOOT_RADIUS = 10
@@ -148,6 +149,9 @@ func die(fell: bool = false) -> void:
 	is_dead = true
 	set_physics_process(false)
 	velocity = Vector2.ZERO
+	var game = get_tree().current_scene
+	if game.has_method("play_sfx"):
+		game.play_sfx(DEATH_SFX)
 	await _play_death_animation(fell)
 	get_tree().current_scene.show_death_menu()
 
