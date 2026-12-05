@@ -26,6 +26,8 @@ var ATTACK_ANIM_DURATION = 0.25  # sesuaikan dengan durasi animasi attack
 var void_y: float = INF   # batas bawah level, diatur Game.gd. Lewat sini = jatuh ke void
 var is_dead: bool = false
 
+const JUMP_SFX = preload("res://asset/sounds/jump.wav")
+var jump_player: AudioStreamPlayer
 const DEATH_SFX = preload("res://asset/music/death/(char death).wav")
 const KNOCKBACK_FORCE = Vector2(250, -200)
 const BODY_CENTER = Vector2(0, -5)
@@ -34,6 +36,10 @@ const SHOOT_RADIUS = 10
 
 func _ready() -> void:
 	add_to_group("player")
+	jump_player = AudioStreamPlayer.new()
+	jump_player.stream = JUMP_SFX
+	jump_player.bus = &"SFX"
+	add_child(jump_player)
 	CURRENT_HP_PLAYER = MAX_HP_PLAYER
 	
 	hp_bar.max_value = MAX_HP_PLAYER
@@ -51,8 +57,11 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and jump_count < MAX_JUMPS and not is_knockedback:
 		if jump_count == 0:
 			velocity.y = JUMP_VELOCITY
+			jump_player.pitch_scale = 1.0
 		else:
 			velocity.y = JUMP_VELOCITY * DOUBLE_JUMP_MULTIPLIER
+			jump_player.pitch_scale = 1.3   # double jump: nada lebih tinggi
+		jump_player.play()
 		jump_count += 1
 
 	if not is_knockedback:
