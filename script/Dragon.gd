@@ -212,12 +212,15 @@ func _fire_spray(from: Vector2, center_dir: Vector2) -> void:
 		fb.speed = spray_speed
 		fb.damage = spray_damage
 		fb.shooter = self
+		fb.add_to_group("boss_projectile")
 		get_tree().current_scene.add_child(fb)
 		fb.global_position = from
 
 
+# boleh menyerang hanya kalau player hidup DAN level naga sedang aktif
+# (timer tetap jalan walau level dinonaktifkan, jadi perlu dicek manual)
 func _player_alive() -> bool:
-	return is_instance_valid(player) and not player.is_dead
+	return is_instance_valid(player) and not player.is_dead and can_process()
 
 
 func is_phase_two() -> bool:
@@ -313,6 +316,12 @@ func _show_telegraph(origin_pos: Vector2, direction: Vector2, color: Color = Col
 		blink.tween_property(node, "modulate:a", 1.0, 0.1)
 
 	return [line, warning]
+
+
+# level naga disembunyikan (pindah level): tanda peringatan di layar ikut hilang
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and warning_layer:
+		warning_layer.visible = is_visible_in_tree()
 
 
 func _process(_delta: float) -> void:

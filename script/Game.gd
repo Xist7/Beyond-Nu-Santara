@@ -13,9 +13,15 @@ const BACK_SFX = preload("res://asset/music/menu/Back Touch menu.wav")
 var click_sfx: AudioStreamPlayer
 
 const MenuStyle = preload("res://script/MenuStyle.gd")
+const STAGE_BANNER_SCRIPT = preload("res://script/StageBanner.gd")
+var stage_banner: CanvasLayer
 const PAUSE_MENU_SCRIPT = preload("res://script/PauseMenu.gd")
 
 func _ready():
+	stage_banner = CanvasLayer.new()
+	stage_banner.set_script(STAGE_BANNER_SCRIPT)
+	add_child(stage_banner)
+
 	# Restart dari pause menu: mulai lagi di level yang sama
 	var start_level = Settings.restart_level
 	Settings.restart_level = 1
@@ -27,6 +33,9 @@ func _ready():
 	MenuStyle.skin($UI/DeathMenu/VBoxContainer/Button, "RespawnButton.png")
 	MenuStyle.skin($UI/DeathMenu/VBoxContainer/Button2, "MainMenuButton.png")
 	$UI/DeathMenu/VBoxContainer.add_theme_constant_override("separation", 8)
+	# tampilan sama seperti pause menu: game tetap kelihatan di belakang
+	$UI/DeathMenu/ColorRect.color = Color(0, 0, 0, 0.6)
+	$UI/DeathMenu/VBoxContainer/Label.add_theme_font_size_override("font_size", 28)
 	$UI.visible = true
 	
 	upgrade_menu.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -59,6 +68,8 @@ func show_level(level):
 		if aktif:
 			_set_void_limit(lvl)
 	play_level_music(level)
+	if stage_banner:
+		stage_banner.show_stage(level)
 
 
 # batas void = sedikit di bawah block paling bawah di level ini
@@ -83,6 +94,9 @@ func play_level_music(level: int) -> void:
 		bgm.play()
 
 func change_level(level: int, player: Node2D):
+	# sisa peluru boss dari level sebelumnya dihapus
+	for p in get_tree().get_nodes_in_group("boss_projectile"):
+		p.queue_free()
 	show_level(level)
 	var spawn = get_node("Level" + str(level) + "/SpawnPoint")
 	player.global_position = spawn.global_position

@@ -1,0 +1,80 @@
+extends CanvasLayer
+
+# banner "STAGE I" - "STAGE V" saat masuk stage (desain Kenzie, font Press Start 2P)
+
+const FONT = preload("res://asset/fonts/PressStart2P-Regular.ttf")
+const ROMAN = ["I", "II", "III", "IV", "V"]
+const BAR_COLOR = Color8(61, 43, 110)      # ungu
+const BORDER_COLOR = Color8(9, 5, 23)      # garis gelap atas-bawah
+const TEXT_COLOR = Color8(220, 217, 229)
+const BAR_HEIGHT = 84.0
+const BORDER = 10.0
+
+var root: Control
+var label: Label
+var tween: Tween
+
+func _ready() -> void:
+	layer = 40
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+	root = Control.new()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.visible = false
+	add_child(root)
+
+	# garis gelap (lebih tinggi) di belakang, bar ungu di depan
+	var border := ColorRect.new()
+	border.color = BORDER_COLOR
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_center_band(border, BAR_HEIGHT + BORDER * 2)
+	root.add_child(border)
+
+	var bar := ColorRect.new()
+	bar.color = BAR_COLOR
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_center_band(bar, BAR_HEIGHT)
+	root.add_child(bar)
+
+	label = Label.new()
+	label.add_theme_font_override("font", FONT)
+	label.add_theme_font_size_override("font_size", 32)
+	label.add_theme_color_override("font_color", TEXT_COLOR)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_center_band(label, BAR_HEIGHT)
+	root.add_child(label)
+
+
+# pita selebar layar di tengah vertikal
+func _center_band(node: Control, height: float) -> void:
+	node.anchor_left = 0.0
+	node.anchor_right = 1.0
+	node.anchor_top = 0.5
+	node.anchor_bottom = 0.5
+	node.offset_top = -height / 2
+	node.offset_bottom = height / 2
+
+
+func show_stage(stage: int) -> void:
+	label.text = "STAGE " + ROMAN[clamp(stage - 1, 0, ROMAN.size() - 1)]
+	if tween:
+		tween.kill()
+
+	root.visible = true
+	root.pivot_offset = root.size / 2
+	root.scale = Vector2(1, 0)          # mulai dari garis tipis
+	root.modulate.a = 1.0
+	label.modulate.a = 0.0
+
+	tween = create_tween()
+	# 1. pita membuka ke atas-bawah
+	tween.tween_property(root, "scale:y", 1.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# 2. tulisan muncul
+	tween.tween_property(label, "modulate:a", 1.0, 0.25)
+	# 3. tahan sebentar
+	tween.tween_interval(1.4)
+	# 4. pita menutup lalu hilang
+	tween.tween_property(root, "scale:y", 0.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func(): root.visible = false)

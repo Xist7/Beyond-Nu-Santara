@@ -20,16 +20,24 @@ func _ready() -> void:
 	_apply("SFX", sfx_volume)
 
 
-func set_music_volume(value: float) -> void:
-	music_volume = value
-	_apply("Music", value)
+# coba volume tanpa menyimpan (dipakai saat slider digeser)
+func preview_volume(bus_name: String, value: float) -> void:
+	_apply(bus_name, value)
+
+
+# simpan volume ke file
+func save_volumes(music: float, sfx: float) -> void:
+	music_volume = music
+	sfx_volume = sfx
+	_apply("Music", music)
+	_apply("SFX", sfx)
 	_save()
 
 
-func set_sfx_volume(value: float) -> void:
-	sfx_volume = value
-	_apply("SFX", value)
-	_save()
+# batal: kembalikan ke volume yang terakhir disimpan
+func revert_volumes() -> void:
+	_apply("Music", music_volume)
+	_apply("SFX", sfx_volume)
 
 
 # 0-100 diubah ke desibel; 0 = bisu total
