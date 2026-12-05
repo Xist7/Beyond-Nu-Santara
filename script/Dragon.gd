@@ -32,6 +32,7 @@ enum BossState {
 @export var spray_speed: float = 220.0
 
 const FIREBALL_SCRIPT = preload("res://script/DragonFireball.gd")
+const DIE_SFX = preload("res://asset/sounds/explosion.wav")
 const SPRAY_ALERT_COLOR = Color(0.3, 0.75, 1.0, 0.8)   # biru, sama dengan bola energi
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -212,12 +213,15 @@ func _fire_spray(from: Vector2, center_dir: Vector2) -> void:
 		fb.speed = spray_speed
 		fb.damage = spray_damage
 		fb.shooter = self
+		fb.add_to_group("boss_projectile")
 		get_tree().current_scene.add_child(fb)
 		fb.global_position = from
 
 
+# boleh menyerang hanya kalau player hidup DAN level naga sedang aktif
+# (timer tetap jalan walau level dinonaktifkan, jadi perlu dicek manual)
 func _player_alive() -> bool:
-	return is_instance_valid(player) and not player.is_dead
+	return is_instance_valid(player) and not player.is_dead and can_process()
 
 
 func is_phase_two() -> bool:
@@ -275,12 +279,34 @@ func take_damage(amount: int, _damage_source_position: Vector2 = Vector2.ZERO) -
 		die()
 
 
+# animasi mati: kedip putih-merah sambil bergetar, lalu jatuh dan memudar
 func die() -> void:
 	current_state = BossState.Dead
+	var game_node = get_tree().current_scene
+	if game_node.has_method("play_sfx"):
+		game_node.play_sfx(DIE_SFX)
 	attack_interrupted = true
 	charge_sphere.hide()
+	hp_bar.visible = false
 	if is_instance_valid(current_beam):
 		current_beam.queue_free()
+	if is_instance_valid(active_warning):
+		active_warning.queue_free()
+	$CollisionShape2D.set_deferred("disabled", true)
+
+	var base_pos = sprite.position
+	var tw = create_tween()
+	for i in 8:
+		var shake = Vector2(randf_range(-4, 4), randf_range(-3, 3))
+		tw.tween_property(sprite, "position", base_pos + shake, 0.06)
+		tw.parallel().tween_property(sprite, "modulate", Color(3, 3, 3) if i % 2 == 0 else Color(1, 0.3, 0.3), 0.06)
+	tw.tween_property(sprite, "position", base_pos, 0.05)
+	tw.parallel().tween_property(sprite, "modulate", Color(1, 0.4, 0.4), 0.05)
+	# jatuh sambil miring dan memudar
+	tw.tween_property(sprite, "position:y", base_pos.y + 80, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(sprite, "rotation", deg_to_rad(25 if sprite.flip_h else -25), 0.9)
+	tw.parallel().tween_property(sprite, "modulate:a", 0.0, 0.9)
+	await tw.finished
 
 	var game = get_tree().current_scene
 	if is_instance_valid(player) and game.has_method("show_upgrade_choices"):
@@ -313,6 +339,12 @@ func _show_telegraph(origin_pos: Vector2, direction: Vector2, color: Color = Col
 		blink.tween_property(node, "modulate:a", 1.0, 0.1)
 
 	return [line, warning]
+
+
+# level naga disembunyikan (pindah level): tanda peringatan di layar ikut hilang
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and warning_layer:
+		warning_layer.visible = is_visible_in_tree()
 
 
 func _process(_delta: float) -> void:

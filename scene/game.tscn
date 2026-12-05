@@ -1164,6 +1164,7 @@ tile_set = SubResource("TileSet_5g16k")
 position = Vector2(490, 100)
 
 [node name="BGM" type="AudioStreamPlayer" parent="." unique_id=44400284]
+bus = &"Music"
 process_mode = 3
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=686404743]
