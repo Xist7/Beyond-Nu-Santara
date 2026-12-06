@@ -13,7 +13,9 @@ const MAGOTO_FACE = preload("res://asset/sprites/alif_magoto_face.png")
 const WIN_SCENE = preload("res://asset/ending/win_scene.jpg")
 const LOSE_SCENE = preload("res://asset/ending/lose_scene.jpg")
 const WIN_JINGLE = preload("res://asset/music/boss battle/Win Jingled(win).wav")
-const CREDIT_MUSIC = preload("res://asset/music/Victory.ogg")
+# musik ending dari Wafi (stage 5): menang = lagu panjang, kalah = lagu pendek
+const WIN_MUSIC = preload("res://asset/music/boss battle/creed_of_course(win stage 5).wav")
+const LOSE_MUSIC = preload("res://asset/music/boss battle/defeat stage 5.ogg")
 const GAMEOVER_SFX = preload("res://asset/music/death/GAMEOVER(menu death).wav")
 const NAME_COLOR = Color8(255, 214, 102)
 const TEXT_COLOR = Color8(236, 233, 245)
@@ -124,7 +126,7 @@ func final_boss_defeated() -> void:
 	ending_started = true
 	_apply_controls(false, false, false)
 	await _wait(1.0)
-	await _play_ending(WIN_SCENE, WIN_JINGLE, [
+	await _play_ending(WIN_SCENE, WIN_MUSIC, [
 		["narrator", "Serangan terakhir Nu menghantam Alif Magoto. Tubuh sang kapten terpental dan jatuh ke tanah."],
 		["narrator", "Armor serta senjatanya hancur, menandakan berakhirnya kekuasaan HEADLANGER di Planet Santara."],
 		["narrator", "Setelah perjalanan panjang dari dasar laut Planet Bimu hingga kembali ke tanah kelahirannya..."],
@@ -154,7 +156,7 @@ func bad_ending() -> void:
 		["magoto", "Hah... cuma segini? Ternyata kamu bukan lawan yang sepadan."],
 		["magoto", "Aku terlalu mendewakanmu, Navara Ucup."],
 	], false)
-	await _play_ending(LOSE_SCENE, GAMEOVER_SFX, [
+	await _play_ending(LOSE_SCENE, LOSE_MUSIC, [
 		["narrator", "Suara ledakan terdengar di seluruh penjuru Planet Santara. Tubuh Nu terhempas setelah menerima serangan terakhir dari Alif Magoto."],
 		["narrator", "Setelah perjalanan panjang melewati berbagai rintangan, Nu akhirnya kembali menginjakkan kaki di tanah kelahirannya."],
 		["narrator", "Namun, perjuangan yang telah ia lalui ternyata belum cukup untuk mengubah takdir Santara."],
@@ -194,7 +196,7 @@ func _play_ending(image: Texture2D, sfx: AudioStream, lines: Array, title: Strin
 	tw.tween_property(black, "color:a", 1.0, 1.0)
 	tw.tween_property(pic, "modulate:a", 1.0, 1.2)
 	await tw.finished
-	game.play_sfx(sfx)
+	_play_ending_music(sfx)
 	# zoom pelan selama narasi
 	pic.pivot_offset = pic.size / 2
 	pic.create_tween().tween_property(pic, "scale", Vector2.ONE * 1.1, 60.0).set_trans(Tween.TRANS_SINE)
@@ -304,7 +306,6 @@ func _play_ending(image: Texture2D, sfx: AudioStream, lines: Array, title: Strin
 	roll.size = Vector2(vp_size.x, roll.get_combined_minimum_size().y)
 	roll.position = Vector2(0, (vp_size.y - close_label.size.y) / 2)
 	create_tween().tween_property(roll, "modulate:a", 1.0, 1.2)
-	_play_credit_music()
 	await _wait(5.0)
 
 	# gulir sampai "Thank you for playing!" berhenti agak di atas tombol
@@ -321,16 +322,15 @@ func _play_ending(image: Texture2D, sfx: AudioStream, lines: Array, title: Strin
 	show.tween_property(shade, "modulate:a", 1.0, 0.6)
 
 
-# musik credit: Victory.ogg diulang, masuk pelan lewat bus Music
-func _play_credit_music() -> void:
-	var music: AudioStream = CREDIT_MUSIC.duplicate()
-	if "loop" in music:
-		music.loop = true
+# musik ending (Wafi) lewat bus Music, terus jalan sampai credit selesai
+func _play_ending_music(music: AudioStream) -> void:
 	game.bgm.stream = music
 	game.bgm.bus = &"Music"
-	game.bgm.volume_db = -30.0
+	game.bgm.volume_db = 0.0
 	game.bgm.play()
-	create_tween().tween_property(game.bgm, "volume_db", 0.0, 2.0)
+	# musik kalah pendek (9 detik): diulang terus selama ending & credit
+	if music == LOSE_MUSIC:
+		game.bgm.finished.connect(game.bgm.play)
 
 
 # isi credit (dari atas ke bawah)

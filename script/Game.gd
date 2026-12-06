@@ -231,7 +231,11 @@ func _on_upgrade_selected(upgrade_id: String) -> void:
 	reward_upgrade = null
 	get_tree().paused = false
 	if story:
-		story.after_upgrade(current_level)
+		await story.after_upgrade(current_level)
+	# boss kalah, kartu dipilih, dialog selesai -> baru portal ke stage berikutnya muncul
+	for n in get_node("Level" + str(current_level)).get_children():
+		if n.has_method("activate_after_boss"):
+			n.activate_after_boss()
 
 
 const NAME_FONT = preload("res://asset/fonts/PressStart2P-Regular.ttf")
