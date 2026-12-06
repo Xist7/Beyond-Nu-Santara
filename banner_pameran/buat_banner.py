@@ -4,7 +4,7 @@
 #
 # Ubah teks di bawah kalau perlu, lalu jalankan ulang.
 
-NAMA_KELOMPOK = "KODIGA STD"
+NAMA_KELOMPOK = "KODIGA STDio"
 SUBJUDUL = "PAMERAN GAME IF"
 AJAKAN = "MAINKAN SEKARANG DI BOOTH"
 
