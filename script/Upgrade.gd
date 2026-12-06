@@ -7,13 +7,13 @@ var upgrades = [
 	{
 		"id": "max_hp",
 		"name": "Vitality",
-		"description": "Max HP +20 dan memulihkan 20 HP",
+		"description": "Max HP +90 dan memulihkan 90 HP",
 		"image": "res://asset/UP_Card/cardVital.png"
 	},
 	{
 		"id": "damage",
 		"name": "Heavy Bullet",
-		"description": "Damage projectile +10",
+		"description": "Damage projectile +15",
 		"image": "res://asset/UP_Card/cardHeavyBullet.png"
 	},
 	{
@@ -25,19 +25,13 @@ var upgrades = [
 	{
 		"id": "movement_speed",
 		"name": "Swift Boots",
-		"description": "Movement Speed +30",
+		"description": "Movement Speed +60",
 		"image": "res://asset/UP_Card/cardSwiftBoots.png"
 	},
 	{
-		"id": "heal",
-		"name": "Healing",
-		"description": "Memulihkan 30 HP",
-		"image": "res://asset/UP_Card/cardHealing.png"
-	},
-	{
-		"id" : "jump",
-		"name" : "High Jump",
-		"description" : "Jump Height +40",
+		"id": "jump",
+		"name": "High Jump",
+		"description": "Jump Height +30",
 		"image": "res://asset/UP_Card/cardHighJump.png"
 	}
 ]

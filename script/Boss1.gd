@@ -38,8 +38,50 @@ func _ready() -> void:
 	current_HP = Max_HP_boss
 	hp_bar.max_value = Max_HP_boss
 	hp_bar.value = current_HP
+	# player tidak bisa mendorong / menginjak golem sampai jatuh:
+	# badan keduanya saling tembus (damage tetap lewat Area2D)
+	var player = get_tree().get_first_node_in_group("player")
+	if player:
+		add_collision_exception_with(player)
+		player.add_collision_exception_with(self)
+
+
+# batas kiri-kanan lantai arena, dicari sekali di awal
+var arena_left := -INF
+var arena_right := INF
+var arena_floor_y := INF
+
+# dipanggil saat golem pertama kali berdiri di lantai (tile level baru aktif saat level dibuka)
+var arena_checked := false
+
+func _find_arena_edges() -> void:
+	var body: CollisionShape2D = $CollisionShape2D
+	var radius: float = body.shape.radius if body.shape is CircleShape2D else 16.0
+	var y := body.global_position.y
+	arena_floor_y = global_position.y
+	var space := get_world_2d().direct_space_state
+	var has_floor := func(x: float) -> bool:
+		var q := PhysicsRayQueryParameters2D.create(Vector2(x, y), Vector2(x, y + radius + 24.0))
+		q.exclude = [get_rid()]
+		return not space.intersect_ray(q).is_empty()
+	var x0 := body.global_position.x
+	if not has_floor.call(x0):
+		return
+	arena_checked = true
+	var l := x0
+	while has_floor.call(l - 4.0) and l > x0 - 3000.0:
+		l -= 4.0
+	var r := x0
+	while has_floor.call(r + 4.0) and r < x0 + 3000.0:
+		r += 4.0
+	var off := body.global_position.x - global_position.x
+	arena_left = l + radius - off
+	arena_right = r - radius - off
+
 
 func _physics_process(delta: float) -> void:
+	if not arena_checked and is_on_floor():
+		_find_arena_edges()
 	if not is_on_floor():
 		velocity.y += gravity * delta
 	var phase_two = current_HP <= Max_HP_boss * 0.5
@@ -66,12 +108,13 @@ func _physics_process(delta: float) -> void:
 						_sfx(WINDUP_SFX, 0.5)
 
 			BossState.JUMP:
-				velocity.x = direction * move_speed
+				# di udara: kalau di depan tidak ada lantai sama sekali, berhenti maju
+				velocity.x = direction * move_speed if _floor_ahead(400.0) else 0.0
 
 			BossState.WINDUP:
 				velocity.x = 0.0
 				sprite.pause()
-				_face_player()   # selama ancang-ancang terus menghadap player
+				# arah sudah dikunci saat mulai ancang-ancang; tidak ikut berbalik
 				state_timer -= delta
 				# kedip merah sebagai aba-aba
 				sprite.modulate = Color(1, 0.4, 0.4) if int(state_timer * 10) % 2 == 0 else Color(1, 1, 1)
@@ -99,6 +142,17 @@ func _physics_process(delta: float) -> void:
 		direction *= -1.0
 
 	move_and_slide()
+	# pengaman terakhir: tidak boleh keluar dari lantai arena / jatuh
+	if global_position.x < arena_left or global_position.x > arena_right:
+		global_position.x = clamp(global_position.x, arena_left, arena_right)
+		velocity.x = 0.0
+		if state == BossState.CHARGE:
+			state = BossState.PATROL
+			action_timer = 0.8
+		direction = 1.0 if global_position.x <= arena_left else -1.0
+	if global_position.y > arena_floor_y + 200.0:
+		global_position = Vector2(clamp(global_position.x, arena_left, arena_right), arena_floor_y)
+		velocity = Vector2.ZERO
 	if is_on_wall() and state != BossState.WINDUP:
 		if state == BossState.CHARGE:
 			state = BossState.PATROL
@@ -186,11 +240,11 @@ func _sfx(stream: AudioStream, pitch: float = 1.0, volume_db: float = 0.0) -> vo
 
 
 # cek ada lantai sedikit di depan kaki golem (arah jalan sekarang)
-func _floor_ahead() -> bool:
+func _floor_ahead(depth: float = 24.0) -> bool:
 	var body: CollisionShape2D = $CollisionShape2D
 	var radius: float = body.shape.radius if body.shape is CircleShape2D else 16.0
 	var from := body.global_position + Vector2(direction * (radius + 6.0), 0)
-	var to := from + Vector2(0, radius + 24.0)
+	var to := from + Vector2(0, radius + depth)
 	var query := PhysicsRayQueryParameters2D.create(from, to)
 	query.exclude = [get_rid()]
 	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()

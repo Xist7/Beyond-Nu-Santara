@@ -20,6 +20,9 @@ const SLIME_COLOR = Color(0.85, 0.3, 0.45)   # warna cipratan lendir
 
 func _ready() -> void:
 	start_x = global_position.x
+	# permukaan bergelombang (awan stage 3) tetap dianggap lantai, bukan dinding
+	floor_max_angle = deg_to_rad(60)
+	floor_snap_length = 6.0
 	current_HP = Max_HP
 	hp_bar.max_value = Max_HP
 	hp_bar.value = current_HP
@@ -28,12 +31,16 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-	FloorCheck.target_position = Vector2(5 * direction, 6)
+	# sensor lantai mulai dari tengah badan (bukan dari kaki), supaya tidak mulai di dalam tile
+	FloorCheck.position = Vector2(0, 6)
+	FloorCheck.target_position = Vector2(8 * direction, 14)
 	FloorCheck.force_raycast_update()
 	velocity.x = direction * move_speed
 	move_and_slide()
 	
-	if can_turn and (!FloorCheck.is_colliding() or is_on_wall()):
+	# berbalik hanya di ujung platform, atau kalau benar-benar tertahan dinding
+	var blocked := is_on_wall() and absf(get_real_velocity().x) < 5.0
+	if can_turn and (!FloorCheck.is_colliding() or blocked):
 		can_turn = false
 		direction *= -1.0
 		sprite.flip_h = direction < 0

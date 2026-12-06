@@ -19,11 +19,33 @@ const MenuStyle = preload("res://script/MenuStyle.gd")
 const STAGE_BANNER_SCRIPT = preload("res://script/StageBanner.gd")
 var stage_banner: CanvasLayer
 const PAUSE_MENU_SCRIPT = preload("res://script/PauseMenu.gd")
+const MOVING_CLOUDS_SCRIPT = preload("res://script/MovingClouds.gd")
+const STORY_SCRIPT = preload("res://script/Story.gd")
+const BOSS_BAR_SCRIPT = preload("res://script/BossBar.gd")
+var boss_bar: CanvasLayer
+# boss tiap level: [path, nama di bar, variabel HP, variabel HP maksimum]
+const BOSSES = {
+	2: ["Level2/Boss1", "GOLEM", "current_HP", "Max_HP_boss"],
+	4: ["Level4/DragonBoss", "NAGA", "current_HP", "Max_HP"],
+	5: ["Level5/AlifBoss", "ALIF MAGOTO", "current_HP", "Max_HP"],
+}
+var story: Node
 
 func _ready():
 	stage_banner = CanvasLayer.new()
 	stage_banner.set_script(STAGE_BANNER_SCRIPT)
 	add_child(stage_banner)
+
+	# bar darah boss di atas layar
+	boss_bar = CanvasLayer.new()
+	boss_bar.set_script(BOSS_BAR_SCRIPT)
+	add_child(boss_bar)
+
+	# alur cerita & dialog (harus ada sebelum level pertama ditampilkan)
+	story = Node.new()
+	story.set_script(STORY_SCRIPT)
+	story.setup(self, $Player)
+	add_child(story)
 
 	# Restart dari pause menu: mulai lagi di level yang sama
 	var start_level = Settings.restart_level
@@ -42,6 +64,8 @@ func _ready():
 	$UI.visible = true
 	
 	upgrade_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	# musik selalu lewat bus Music (jangan sampai hilang kalau scene disimpan ulang)
+	bgm.bus = &"Music"
 
 	# suara klik tombol, tetap bunyi walau game di-pause
 	click_sfx = AudioStreamPlayer.new()
@@ -55,10 +79,15 @@ func _ready():
 		if has_node(path):
 			fit_hp_bar(get_node(path))
 
-	# bar HP player & boss tersembunyi, muncul saat kena damage
-	for path in ["Player/PlayerHP", "Level2/Boss1/Boss1HP", "Level4/DragonBoss/Boss2HP", "Level5/AlifBoss/Boss3HP"]:
+	# bar HP player tersembunyi, muncul saat kena damage
+	auto_hide_bar($Player/PlayerHP)
+	# bar HP boss di atas kepala tidak dipakai lagi (diganti bar di atas layar)
+	for path in ["Level2/Boss1/Boss1HP", "Level4/DragonBoss/Boss2HP", "Level5/AlifBoss/Boss3HP"]:
 		if has_node(path):
-			auto_hide_bar(get_node(path))
+			var b: CanvasItem = get_node(path)
+			b.visible = false
+			b.modulate.a = 0.0   # tetap tak terlihat walau ada yang menyalakannya lagi
+			b.visibility_changed.connect(func(): if b.visible: b.hide())
 
 	# nama karakter di atas kepala (nama dari GDD)
 	add_name_tag($Player, "NAVARA UCUP", Vector2(0, -34))
@@ -68,6 +97,14 @@ func _ready():
 		add_name_tag($Level4/DragonBoss, "NAGA", Vector2(57, -40))
 	if has_node("Level5/AlifBoss"):
 		add_name_tag($Level5/AlifBoss, "ALIF MAGOTO", Vector2(7, -70))
+
+	# stage 3: awan bergerak + slime
+	if has_node("Level3/TileLayer"):
+		var clouds := Node2D.new()
+		clouds.name = "MovingClouds"
+		clouds.set_script(MOVING_CLOUDS_SCRIPT)
+		$Level3.add_child(clouds)
+		clouds.setup($Level3/TileLayer)
 
 	# menu pause (Esc)
 	var pause_menu := Control.new()
@@ -90,8 +127,17 @@ func show_level(level):
 		if aktif:
 			_set_void_limit(lvl)
 	play_level_music(level)
-	if stage_banner:
-		stage_banner.show_stage(level)
+	# bar darah boss level ini (kalau ada)
+	if boss_bar:
+		var info = BOSSES.get(level)
+		if info and has_node(info[0]):
+			boss_bar.set_boss(get_node(info[0]), info[1], info[2], info[3])
+		else:
+			boss_bar.clear()
+
+	# dialog pembuka stage; banner "STAGE X" muncul setelah dialognya selesai
+	if story:
+		story.on_level_start(level)
 
 
 # batas void = sedikit di bawah block paling bawah di level ini
@@ -128,6 +174,10 @@ func change_level(level: int, player: Node2D):
 	player.hp_bar.value = player.CURRENT_HP_PLAYER
 
 func show_death_menu():
+	# kalah melawan Alif Magoto: langsung ke bad ending, bukan menu respawn
+	if current_level == 5 and story:
+		story.bad_ending()
+		return
 	$UI/DeathMenu.visible = true
 	gameover_player = play_sfx(GAMEOVER_SFX)
 
@@ -166,6 +216,8 @@ func _on_button_2_pressed() -> void:
 func show_upgrade_choices(player: Node2D) -> void:
 	print("Showing upgrade choices")
 
+	if story:
+		await story.before_upgrade(current_level)
 	reward_upgrade = player
 	play_sfx(WIN_JINGLE)
 	upgrade_menu.show_upgrades(player)
@@ -178,6 +230,8 @@ func _on_upgrade_selected(upgrade_id: String) -> void:
 	upgrade_menu.visible = false
 	reward_upgrade = null
 	get_tree().paused = false
+	if story:
+		story.after_upgrade(current_level)
 
 
 const NAME_FONT = preload("res://asset/fonts/PressStart2P-Regular.ttf")
@@ -239,3 +293,15 @@ func auto_hide_bar(bar: Range) -> void:
 		tw.tween_property(bar, "modulate:a", 0.0, 0.4)
 		tw.tween_callback(bar.hide)
 		bar.set_meta("fade", tw))
+
+
+# SEMENTARA (testing): tombol 1-5 langsung pindah ke stage itu.
+# hanya aktif saat dijalankan dari editor / build debug, tidak ada di hasil export release
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var lvl: int = event.keycode - KEY_1 + 1
+		if lvl >= 1 and lvl <= 5 and not get_tree().paused and not $Player.is_dead:
+			change_level(lvl, $Player)
+			$Player.velocity = Vector2.ZERO
