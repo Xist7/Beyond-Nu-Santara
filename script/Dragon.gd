@@ -144,8 +144,8 @@ func start_beam_attack() -> void:
 		charge_sphere.play("Charging")
 		_sfx(LASER_CHARGE_SFX)
 
-		# peringatan: tanda ⚠ + jalur tembakan berkedip
-		var telegraph = _show_telegraph(origin.global_position, target_direction)
+		# laser = serangan biasa: cukup garis jalur tembakan, tanpa tanda ⚠
+		var telegraph = _show_telegraph(origin.global_position, target_direction, Color(1, 0.2, 0.2, 0.8), false)
 
 		await get_tree().create_timer(charge_time).timeout
 
@@ -193,8 +193,7 @@ func start_spray_attack() -> void:
 	charge_sphere.show()
 	charge_sphere.play("Charging")
 	var aim = origin.global_position.direction_to(player.global_position)
-	var edge = _show_telegraph(origin.global_position, aim.rotated(deg_to_rad(spray_angle / 2)), SPRAY_ALERT_COLOR)
-	_clear_telegraph([edge[1]])   # cukup 1 tanda ⚠, garisnya 2
+	var edge = _show_telegraph(origin.global_position, aim.rotated(deg_to_rad(spray_angle / 2)), SPRAY_ALERT_COLOR, false)   # cukup 1 tanda ⚠, garisnya 2
 	var telegraph = _show_telegraph(origin.global_position, aim.rotated(deg_to_rad(-spray_angle / 2)), SPRAY_ALERT_COLOR)
 
 	await get_tree().create_timer(spray_charge).timeout
@@ -325,7 +324,7 @@ func die() -> void:
 	queue_free()
 
 
-func _show_telegraph(origin_pos: Vector2, direction: Vector2, color: Color = Color(1, 0.2, 0.2, 0.8)) -> Array:
+func _show_telegraph(origin_pos: Vector2, direction: Vector2, color: Color = Color(1, 0.2, 0.2, 0.8), with_sign: bool = true) -> Array:
 	# garis jalur tembakan
 	var line := Line2D.new()
 	line.top_level = true   # pakai koordinat global, tapi ikut terhapus bersama naga
@@ -335,12 +334,17 @@ func _show_telegraph(origin_pos: Vector2, direction: Vector2, color: Color = Col
 	line.add_point(origin_pos + direction * telegraph_length)
 	add_child(line)
 
+	if not with_sign:
+		var line_blink = line.create_tween().set_loops()
+		line_blink.tween_property(line, "modulate:a", 0.15, 0.1)
+		line_blink.tween_property(line, "modulate:a", 1.0, 0.1)
+		return [line]
+
 	# tanda peringatan di layar, menunjuk posisi naga
 	var warning := _make_warning_sign()
 	warning.scale = Vector2(2.5, 2.5)
 	warning_layer.add_child(warning)
 	active_warning = warning
-	warning_target = origin_pos
 	_update_warning_position()
 
 	# keduanya berkedip selama charge
@@ -368,11 +372,13 @@ func _process(_delta: float) -> void:
 		_update_warning_position()
 
 
-# taruh tanda di posisi naga di layar; kalau naga di luar layar, tempel di pinggir layar
+const WARNING_OFFSET = Vector2(57, -52)
+
+# taruh tanda di atas naga di layar; kalau naga di luar layar, tempel di pinggir layar
 func _update_warning_position() -> void:
 	var screen_size = get_viewport().get_visible_rect().size
-	var screen_pos = get_viewport().get_canvas_transform() * warning_target
-	screen_pos.y -= 60   # sedikit di atas mulut naga
+	# di atas kepala naga (di atas tulisan NAGA), ikut kalau naga teleport
+	var screen_pos = get_viewport().get_canvas_transform() * to_global(WARNING_OFFSET)
 	var margin = 40.0
 	screen_pos.x = clamp(screen_pos.x, margin, screen_size.x - margin)
 	screen_pos.y = clamp(screen_pos.y, margin, screen_size.y - margin)

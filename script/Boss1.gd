@@ -59,13 +59,10 @@ func _physics_process(delta: float) -> void:
 						velocity.y = - jump_force
 						_sfx(JUMP_SFX, 0.6)
 					else:
-						var player = get_tree().get_first_node_in_group("player")
-						if player:
-							direction = sign(player.global_position.x - global_position.x)
-							if direction == 0:
-								direction = 1.0
+						_face_player()
 						state = BossState.WINDUP
 						state_timer = windup_duration
+						_show_warning()
 						_sfx(WINDUP_SFX, 0.5)
 
 			BossState.JUMP:
@@ -74,10 +71,12 @@ func _physics_process(delta: float) -> void:
 			BossState.WINDUP:
 				velocity.x = 0.0
 				sprite.pause()
+				_face_player()   # selama ancang-ancang terus menghadap player
 				state_timer -= delta
 				# kedip merah sebagai aba-aba
 				sprite.modulate = Color(1, 0.4, 0.4) if int(state_timer * 10) % 2 == 0 else Color(1, 1, 1)
 				if state_timer <= 0.0:
+					_hide_warning()
 					sprite.modulate = Color(1, 1, 1)
 					sprite.play()
 					state = BossState.CHARGE
@@ -92,7 +91,7 @@ func _physics_process(delta: float) -> void:
 					action_timer = 0.8
 	
 	# ujung platform: jangan terjun keluar arena
-	if is_on_floor() and state != BossState.JUMP and not _floor_ahead():
+	if is_on_floor() and state != BossState.JUMP and state != BossState.WINDUP and not _floor_ahead():
 		velocity.x = 0.0
 		if state == BossState.CHARGE:
 			state = BossState.PATROL
@@ -100,7 +99,7 @@ func _physics_process(delta: float) -> void:
 		direction *= -1.0
 
 	move_and_slide()
-	if is_on_wall():
+	if is_on_wall() and state != BossState.WINDUP:
 		if state == BossState.CHARGE:
 			state = BossState.PATROL
 			action_timer = 0.8
@@ -125,6 +124,7 @@ func take_damage(amount: int, damage_source_position: Vector2 = Vector2.ZERO) ->
 
 # animasi mati pakai sprite Golem_1_die (13 frame), baru setelah itu kartu upgrade muncul
 func die() -> void:
+	_hide_warning()
 	if is_dead:
 		return
 	is_dead = true
@@ -194,3 +194,73 @@ func _floor_ahead() -> bool:
 	var query := PhysicsRayQueryParameters2D.create(from, to)
 	query.exclude = [get_rid()]
 	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+# tanda ⚠ berkedip di atas kepala golem selama ancang-ancang sruduk
+var warning_sign: Node2D
+var warning_layer: CanvasLayer
+
+func _show_warning() -> void:
+	_hide_warning()
+	if warning_layer == null:
+		warning_layer = CanvasLayer.new()
+		add_child(warning_layer)
+	warning_sign = _make_warning_sign()
+	warning_sign.scale = Vector2(2.5, 2.5)
+	warning_layer.add_child(warning_sign)
+	_update_warning_position()
+	var blink = warning_sign.create_tween().set_loops()
+	blink.tween_property(warning_sign, "modulate:a", 0.15, 0.1)
+	blink.tween_property(warning_sign, "modulate:a", 1.0, 0.1)
+
+
+# tanda di layar: di atas kepala golem; kalau golem di luar layar, tempel di pinggir layar
+func _update_warning_position() -> void:
+	var screen_size = get_viewport().get_visible_rect().size
+	var screen_pos = get_viewport().get_canvas_transform() * to_global($CollisionShape2D.position + Vector2(0, -46))
+	var margin = 40.0
+	screen_pos.x = clamp(screen_pos.x, margin, screen_size.x - margin)
+	screen_pos.y = clamp(screen_pos.y, margin, screen_size.y - margin)
+	warning_sign.position = screen_pos
+
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(warning_sign):
+		_update_warning_position()
+
+
+# level golem disembunyikan (pindah level): tanda ikut hilang
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and warning_layer:
+		warning_layer.visible = is_visible_in_tree()
+
+
+func _hide_warning() -> void:
+	if is_instance_valid(warning_sign):
+		warning_sign.queue_free()
+	warning_sign = null
+
+
+# segitiga kuning dengan tanda seru (sama seperti punya naga)
+func _make_warning_sign() -> Node2D:
+	var root := Node2D.new()
+	var parts = [
+		[[Vector2(0, -14), Vector2(13, 9), Vector2(-13, 9)], Color(0.25, 0.1, 0.0)],
+		[[Vector2(0, -11), Vector2(10, 7), Vector2(-10, 7)], Color(1, 0.85, 0.1)],
+		[[Vector2(-1.5, -6), Vector2(1.5, -6), Vector2(1.5, 1), Vector2(-1.5, 1)], Color.BLACK],
+		[[Vector2(-1.5, 3), Vector2(1.5, 3), Vector2(1.5, 5.5), Vector2(-1.5, 5.5)], Color.BLACK],
+	]
+	for part in parts:
+		var poly := Polygon2D.new()
+		poly.polygon = PackedVector2Array(part[0])
+		poly.color = part[1]
+		root.add_child(poly)
+	return root
+
+
+func _face_player() -> void:
+	var player = get_tree().get_first_node_in_group("player")
+	if player:
+		var dx: float = player.global_position.x - global_position.x
+		if abs(dx) > 2.0:
+			direction = sign(dx)
