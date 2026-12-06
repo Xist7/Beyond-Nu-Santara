@@ -3,7 +3,9 @@ extends CanvasLayer
 # banner "STAGE I" - "STAGE V" saat masuk stage (desain Kenzie, font Press Start 2P)
 
 const FONT = preload("res://asset/fonts/PressStart2P-Regular.ttf")
+# nama tempat tiap stage (stage 1-3 di Bimu, 4-5 di Santara)
 const ROMAN = ["I", "II", "III", "IV", "V"]
+const STAGE_NAMES = ["GERBANG BIMU", "PANTAI BIMU", "AWAN BIMU", "LUAR ANGKASA", "ISTANA SANTARA"]
 const BAR_COLOR = Color8(61, 43, 110)      # ungu
 const BORDER_COLOR = Color8(9, 5, 23)      # garis gelap atas-bawah
 const TEXT_COLOR = Color8(220, 217, 229)
@@ -65,6 +67,7 @@ func _center_band(node: Control, height: float) -> void:
 
 
 func show_stage(stage: int) -> void:
+	# banner selalu "STAGE I" - "STAGE V"; nama tempat (STAGE_NAMES) cukup disebut di dialog
 	label.text = "STAGE " + ROMAN[clamp(stage - 1, 0, ROMAN.size() - 1)]
 	if tween:
 		tween.kill()

@@ -25,6 +25,10 @@ var ATTACK_ANIM_DURATION = 0.25  # sesuaikan dengan durasi animasi attack
 
 var void_y: float = INF   # batas bawah level, diatur Game.gd. Lewat sini = jatuh ke void
 var is_dead: bool = false
+# tombol yang boleh dipakai (diatur Story.gd saat dialog / tutorial)
+var allow_move: bool = true
+var allow_jump: bool = true
+var allow_shoot: bool = true
 
 const JUMP_SFX = preload("res://asset/music/jump.wav")   # dari Wafi
 const HURT_SFX = preload("res://asset/music/take damage.ogg")   # dari Wafi
@@ -55,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		jump_count = 0
 
-	if Input.is_action_just_pressed("jump") and jump_count < MAX_JUMPS and not is_knockedback:
+	if Input.is_action_just_pressed("jump") and jump_count < MAX_JUMPS and not is_knockedback and allow_jump:
 		if jump_count == 0:
 			velocity.y = JUMP_VELOCITY
 			jump_player.pitch_scale = 1.0
@@ -66,8 +70,8 @@ func _physics_process(delta: float) -> void:
 		jump_count += 1
 
 	if not is_knockedback:
-		var left := Input.is_action_pressed("move_left")
-		var right := Input.is_action_pressed("move_right")
+		var left := Input.is_action_pressed("move_left") and allow_move
+		var right := Input.is_action_pressed("move_right") and allow_move
 		var direction := 0.0
 		if left:
 			direction -= 1.0
@@ -83,7 +87,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 
-		if Input.is_action_just_pressed("shoot"):
+		if Input.is_action_just_pressed("shoot") and allow_shoot:
 			shoot()
 
 	_update_animation(abs(velocity.x) > 1.0)
@@ -146,8 +150,13 @@ func take_damage(amount: int, damage_source_position: Vector2) -> void:
 	if is_dead:
 		return
 	CURRENT_HP_PLAYER -= amount
-	hp_bar.value = CURRENT_HP_PLAYER
+	# bar HP turun pelan, bukan langsung loncat
+	if hp_tween:
+		hp_tween.kill()
+	hp_tween = create_tween()
+	hp_tween.tween_property(hp_bar, "value", float(CURRENT_HP_PLAYER), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if CURRENT_HP_PLAYER > 0:
+		_hurt_flash()
 		var game = get_tree().current_scene
 		if game.has_method("play_sfx"):
 			game.play_sfx(HURT_SFX)
@@ -155,6 +164,20 @@ func take_damage(amount: int, damage_source_position: Vector2) -> void:
 	
 	if CURRENT_HP_PLAYER <= 0:
 		die()
+
+
+var hp_tween: Tween
+var hurt_tween: Tween
+
+# kena hit: badan berkedip merah 2x
+func _hurt_flash() -> void:
+	var spr = $AnimatedSprite2D
+	if hurt_tween:
+		hurt_tween.kill()
+	hurt_tween = create_tween()
+	for i in 2:
+		hurt_tween.tween_property(spr, "modulate", Color(1, 0.25, 0.25), 0.06)
+		hurt_tween.tween_property(spr, "modulate", Color.WHITE, 0.1)
 
 
 func die(fell: bool = false) -> void:
@@ -256,23 +279,20 @@ func shoot() -> void:
 func apply_upgrade(upgrade_id: String) -> void:
 	match upgrade_id:
 		"max_hp":
-			MAX_HP_PLAYER += 20
-			CURRENT_HP_PLAYER += 20
+			MAX_HP_PLAYER += 90
+			CURRENT_HP_PLAYER += 90
 			hp_bar.max_value = MAX_HP_PLAYER
 			hp_bar.value = CURRENT_HP_PLAYER
 
 		"damage":
-			Projectile_Damage += 10
+			Projectile_Damage += 15
 
 		"attack_speed":
 			Shoot_Cooldown = max(0.2, Shoot_Cooldown - 0.15)
 
 		"movement_speed":
-			SPEED += 30
-
-		"heal":
-			CURRENT_HP_PLAYER = min(CURRENT_HP_PLAYER + 30, MAX_HP_PLAYER)
-			hp_bar.value = CURRENT_HP_PLAYER
+			SPEED += 60
 
 		"jump":
-			JUMP_VELOCITY -= 40
+			JUMP_VELOCITY -= 30
+

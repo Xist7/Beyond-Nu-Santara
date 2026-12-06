@@ -5,11 +5,31 @@ extends Area2D
 
 var entering := false
 
+# panah biru penunjuk portal
+# panah baru muncul saat player sudah berdiri di baris portal
+# (portal boss: setelah boss mati DAN player sudah di baris itu)
+signal arrow_shown
+@export var arrow_distance: float = 60.0
+var active := true
+const ARROW_COLOR = Color(0.3, 0.75, 1.0)
+var arrow_layer: CanvasLayer
+var arrow: Node2D
+var arrow_on := false
+var bob := 0.0
+
 const ENTER_SFX = preload("res://asset/music/shoot/678372__msx2plus__a-nice-big-zippy-zap.wav")
 const EXIT_SFX = preload("res://asset/sounds/power_up.wav")
 
 func _ready() -> void:
+	arrow_layer = CanvasLayer.new()
+	arrow_layer.layer = 5
+	add_child(arrow_layer)
+	arrow = _make_arrow()
+	arrow.visible = false
+	arrow_layer.add_child(arrow)
+
 	if boss:
+		active = false
 		visible = false
 		set_deferred("monitoring", false)
 		boss.tree_exited.connect(_activate)
@@ -21,6 +41,7 @@ func _activate() -> void:
 		return
 	visible = true
 	monitoring = true
+	active = true
 	var sprite = $AnimatedSprite2D
 	var normal_scale = sprite.scale
 	sprite.scale = Vector2.ZERO
@@ -45,6 +66,8 @@ func _enter_portal(player: Node2D) -> void:
 
 	player.set_physics_process(false)
 	player.velocity = Vector2.ZERO
+	arrow_on = false
+	arrow.visible = false
 	if game.has_method("play_sfx"):
 		game.play_sfx(ENTER_SFX)
 
@@ -105,3 +128,56 @@ func _enter_portal(player: Node2D) -> void:
 	close.tween_property(exit_portal, "scale", Vector2.ZERO, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	close.tween_callback(exit_portal.queue_free)
 	entering = false
+
+
+func _process(delta: float) -> void:
+	# panah penunjuk cuma untuk tutorial (portal stage 1)
+	if entering or not is_visible_in_tree() or get_parent().name != "Level1":
+		arrow.visible = false
+		return
+	if not arrow_on and active:
+		var player = get_tree().get_first_node_in_group("player")
+		if player and player.is_on_floor() and player.global_position.y < $AnimatedSprite2D.global_position.y + arrow_distance:
+			arrow_on = true
+			arrow_shown.emit()
+	arrow.visible = arrow_on
+	if arrow_on:
+		_update_arrow(delta)
+
+
+# portal kelihatan di layar: panah di atasnya menunjuk ke bawah sambil naik-turun.
+# portal di luar layar: panah menempel di pinggir layar, menunjuk ke arah portal
+func _update_arrow(delta: float) -> void:
+	bob += delta * 6.0
+	var vp := get_viewport()
+	var screen: Vector2 = vp.get_visible_rect().size
+	var target: Vector2 = vp.get_canvas_transform() * $AnimatedSprite2D.global_position
+	var margin := 50.0
+	var inside := target.x > margin and target.x < screen.x - margin and target.y > margin and target.y < screen.y - margin
+	if inside:
+		arrow.rotation = PI / 2   # menunjuk ke bawah
+		arrow.position = target + Vector2(0, -90 + sin(bob) * 8)
+	else:
+		var center := screen / 2
+		var dir := (target - center).normalized()
+		arrow.rotation = dir.angle()
+		arrow.position = Vector2(clamp(target.x, margin, screen.x - margin), clamp(target.y, margin, screen.y - margin)) - dir * sin(bob) * 6
+
+
+func _make_arrow() -> Node2D:
+	var n := Node2D.new()
+	var outline := Polygon2D.new()
+	outline.polygon = PackedVector2Array([Vector2(22, 0), Vector2(-4, -20), Vector2(-4, -9), Vector2(-22, -9), Vector2(-22, 9), Vector2(-4, 9), Vector2(-4, 20)])
+	outline.color = Color(0.05, 0.1, 0.25)
+	n.add_child(outline)
+	var fill := Polygon2D.new()
+	fill.polygon = PackedVector2Array([Vector2(16, 0), Vector2(-1, -13), Vector2(-1, -5), Vector2(-17, -5), Vector2(-17, 5), Vector2(-1, 5), Vector2(-1, 13)])
+	fill.color = ARROW_COLOR
+	n.add_child(fill)
+	return n
+
+
+# level portal disembunyikan (pindah level): panah ikut hilang
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and arrow_layer:
+		arrow_layer.visible = is_visible_in_tree()

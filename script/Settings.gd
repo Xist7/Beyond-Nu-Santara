@@ -15,6 +15,9 @@ var resolution_index: int = 0
 # level tujuan saat tombol Restart ditekan (dibaca Game.gd setelah scene di-reload)
 var restart_level: int = 1
 
+# tutorial stage 1 cukup sekali per sesi (tidak muncul lagi saat restart)
+var tutorial_done: bool = false
+
 
 func _ready() -> void:
 	var cfg := ConfigFile.new()

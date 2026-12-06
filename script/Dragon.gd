@@ -8,7 +8,7 @@ enum BossState {
 }
 
 @export var player: CharacterBody2D
-@export var Max_HP: int = 350   # lebih tebal dari Boss 1 (200)
+@export var Max_HP: int = 300   # golem 200, alif 400
 @export_group("References")
 @export var beam_scene: PackedScene
 @export var entry_point: Marker2D
@@ -20,15 +20,22 @@ enum BossState {
 @export var charge_time: float = 1.0
 @export var beam_gap: float = 0.35
 @export var beam_cooldown: float = 1.5
-@export var telegraph_length: float = 1200.0   # samakan dengan beam_length di DragonBeam
+@export var telegraph_length: float = 1200.0
+@export var telegraph_walk: float = 0.8   # bagian dari waktu charge untuk garis "berjalan" dari naga ke ujung   # samakan dengan beam_length di DragonBeam
 @export_group("Spray Settings")
-@export var spray_chance: float = 0.4        # peluang pakai semburan, bukan laser
+@export var intro_lasers: int = 3            # serangan pertama selalu laser sebanyak ini
+@export var spray_chance: float = 0.4        # setelah itu: peluang semburan (sisanya laser)
 @export var spray_waves: int = 1             # berapa kali menyembur
 @export var spray_count: int = 7             # jumlah bola api per semburan
 @export var spray_angle: float = 50.0        # lebar kipas semburan (derajat)
 @export var spray_wave_gap: float = 0.35
 @export var spray_charge: float = 0.7
 @export var spray_damage: int = 8
+@export var touch_damage: int = 10           # player kena damage kalau menyentuh naga
+@export var touch_cooldown: float = 0.8
+@export_group("Fly Settings")
+@export var fly_duration: float = 1.8        # lama terbang pindah sisi (fase 2)
+@export var fly_height: float = 70.0         # setinggi apa lengkungan terbangnya
 @export var spray_speed: float = 220.0
 
 const FIREBALL_SCRIPT = preload("res://script/DragonFireball.gd")
@@ -57,6 +64,7 @@ var attacking := false
 var attack_interrupted := false
 var is_teleporting := false
 var teleport_index := 0
+var attack_count := 0
 
 # tanda peringatan ditampilkan di layar (HUD), bukan di dunia game
 var warning_layer: CanvasLayer
@@ -69,6 +77,7 @@ var origin_base_x: Array[float] = []   # posisi asli mulut naga saat menghadap k
 func _ready() -> void:
 	warning_layer = CanvasLayer.new()
 	add_child(warning_layer)
+	_make_touch_area()
 
 	current_HP = Max_HP
 	hp_bar.max_value = Max_HP
@@ -107,10 +116,12 @@ func start_attack_loop() -> void:
 	while current_state != BossState.Dead:
 		if current_state == BossState.Attacking and _player_alive():
 			# pilih serangan: laser atau semburan bola api
-			if randf() < spray_chance:
+			# awal pertarungan: laser dulu beberapa kali, baru ada peluang semburan
+			if attack_count >= intro_lasers and randf() < spray_chance:
 				await start_spray_attack()
 			else:
 				await start_beam_attack()
+			attack_count += 1
 
 		# fase 2: setelah tiap rangkaian tembakan, pindah ke sisi lain arena
 		if current_state != BossState.Dead and is_phase_two() and _player_alive():
@@ -188,25 +199,22 @@ func start_spray_attack() -> void:
 	_face_player()
 	var origin: Marker2D = beam_origins[0]
 
-	# peringatan: bola charge + tanda ⚠ + garis kipas berkedip
+	# peringatan: bola charge + tanda ⚠ + 1 garis biru ke posisi player saat ini.
+	# arah dikunci di sini, semburan nanti keluar ke arah garis ini (seperti laser)
 	charge_sphere.global_position = origin.global_position
 	charge_sphere.show()
 	charge_sphere.play("Charging")
 	var aim = origin.global_position.direction_to(player.global_position)
-	var edge = _show_telegraph(origin.global_position, aim.rotated(deg_to_rad(spray_angle / 2)), SPRAY_ALERT_COLOR, false)   # cukup 1 tanda ⚠, garisnya 2
-	var telegraph = _show_telegraph(origin.global_position, aim.rotated(deg_to_rad(-spray_angle / 2)), SPRAY_ALERT_COLOR)
+	var telegraph = _show_telegraph(origin.global_position, aim, SPRAY_ALERT_COLOR, true, spray_charge)
 
 	await get_tree().create_timer(spray_charge).timeout
 	_clear_telegraph(telegraph)
-	_clear_telegraph(edge)
 	charge_sphere.hide()
 
 	for wave in spray_waves:
 		if attack_interrupted or current_state != BossState.Attacking or not _player_alive():
 			break
-		_face_player()
-		var dir = origin.global_position.direction_to(player.global_position)
-		_fire_spray(origin.global_position, dir)
+		_fire_spray(origin.global_position, aim)
 		await get_tree().create_timer(spray_wave_gap).timeout
 
 
@@ -236,7 +244,35 @@ func is_phase_two() -> bool:
 	return current_HP <= Max_HP * 0.5 and left_point != null and right_point != null
 
 
-# menghilang, pindah ke sisi kiri/kanan bergantian, lalu muncul lagi
+# area sentuh: bentuknya sama dengan badan naga, sedikit lebih besar
+var touch_area: Area2D
+var touch_ready := true
+
+func _make_touch_area() -> void:
+	touch_area = Area2D.new()
+	var body_shape: CollisionShape2D = $CollisionShape2D
+	var shape := CollisionShape2D.new()
+	shape.shape = body_shape.shape
+	shape.position = body_shape.position
+	shape.rotation = body_shape.rotation
+	shape.scale = body_shape.scale * 1.1
+	touch_area.add_child(shape)
+	touch_area.collision_mask = 0xFFFFFFFF
+	add_child(touch_area)
+
+
+func _physics_process(_delta: float) -> void:
+	if not touch_ready or is_teleporting or current_state == BossState.Dead or not _player_alive():
+		return
+	if touch_area.overlaps_body(player):
+		touch_ready = false
+		player.take_damage(touch_damage, global_position + $CollisionShape2D.position)
+		await get_tree().create_timer(touch_cooldown).timeout
+		touch_ready = true
+
+
+# fase 2: terbang melengkung ke sisi lain arena, lewat di belakang blok
+# (digambar di belakang tile & tidak bisa disentuh, jadi tidak menabrak player)
 func teleport_to_next_side() -> void:
 	current_state = BossState.Teleporting
 	is_teleporting = true
@@ -245,18 +281,33 @@ func teleport_to_next_side() -> void:
 	var target: Marker2D = targets[teleport_index % 2]
 	teleport_index += 1
 
-	var tw = create_tween()
+	var start := global_position
+	var end := target.global_position
+	var peak := (start + end) / 2 + Vector2(0, -fly_height)
+
+	# hadap ke arah terbang
+	sprite.flip_h = end.x < start.x
+
+	# masuk ke belakang blok: digambar di belakang tile, agak gelap, tanpa tabrakan
+	var normal_z := z_index
+	z_index = -1
+	$CollisionShape2D.set_deferred("disabled", true)
 	_sfx(VANISH_SFX, 0.7)
-	tw.tween_property(self, "modulate:a", 0.0, 0.3)
+
+	var tw = create_tween()
+	tw.tween_property(self, "modulate", Color(0.55, 0.55, 0.7), 0.25)
+	tw.parallel().tween_method(func(t: float):
+		# lengkungan bezier: start -> peak -> end
+		var a := start.lerp(peak, t)
+		var b := peak.lerp(end, t)
+		global_position = a.lerp(b, t), 0.0, 1.0, fly_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(self, "modulate", Color.WHITE, 0.25)
 	await tw.finished
 
-	global_position = target.global_position
+	z_index = normal_z
+	$CollisionShape2D.set_deferred("disabled", false)
 	_face_player()
-
-	tw = create_tween()
 	_sfx(APPEAR_SFX, 0.7)
-	tw.tween_property(self, "modulate:a", 1.0, 0.3)
-	await tw.finished
 
 	is_teleporting = false
 	if current_state != BossState.Dead:
@@ -324,15 +375,45 @@ func die() -> void:
 	queue_free()
 
 
-func _show_telegraph(origin_pos: Vector2, direction: Vector2, color: Color = Color(1, 0.2, 0.2, 0.8), with_sign: bool = true) -> Array:
+func _show_telegraph(origin_pos: Vector2, direction: Vector2, color: Color = Color(1, 0.2, 0.2, 0.8), with_sign: bool = true, walk_time: float = -1.0) -> Array:
+	if walk_time < 0:
+		walk_time = charge_time
 	# garis jalur tembakan
 	var line := Line2D.new()
 	line.top_level = true   # pakai koordinat global, tapi ikut terhapus bersama naga
-	line.width = 3.0
+	# garis meruncing: tebal di asal tembakan (naga), tipis di ujung -> arah jelas
+	line.width = 16.0
+	var taper := Curve.new()
+	taper.add_point(Vector2(0.0, 1.0))
+	taper.add_point(Vector2(1.0, 0.12))
+	line.width_curve = taper
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line.default_color = color
 	line.add_point(origin_pos)
-	line.add_point(origin_pos + direction * telegraph_length)
+	line.add_point(origin_pos)
 	add_child(line)
+	var end_pos := origin_pos + direction * telegraph_length
+
+	# garis memanjang dari mulut naga ke arah tembakan
+	var grow := line.create_tween()
+	grow.tween_method(func(p: Vector2): line.set_point_position(1, p), origin_pos, end_pos, walk_time * telegraph_walk) 		
+
+	# kilatan terang yang terus berjalan menjauh dari naga: jelas datang dari kiri atau kanan
+	for k in 3:
+		var streak := Line2D.new()
+		streak.width = 7.0
+		streak.default_color = Color(color.r * 1.5, color.g * 1.5, color.b * 1.5, 1.0)
+		streak.add_point(Vector2.ZERO)
+		streak.add_point(-direction * 60.0)   # ekor di belakang, kepala ke depan
+		streak.position = origin_pos
+		streak.modulate.a = 0.0
+		line.add_child(streak)
+		var run := streak.create_tween().set_loops()
+		run.tween_interval(k * 0.15)
+		run.tween_property(streak, "modulate:a", 1.0, 0.0)
+		run.tween_property(streak, "position", end_pos, 0.45).from(origin_pos)
+		run.tween_property(streak, "modulate:a", 0.0, 0.0)
+		run.tween_interval(0.45 - k * 0.15)
 
 	if not with_sign:
 		var line_blink = line.create_tween().set_loops()
