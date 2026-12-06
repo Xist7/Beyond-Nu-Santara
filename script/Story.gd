@@ -13,6 +13,7 @@ const MAGOTO_FACE = preload("res://asset/sprites/alif_magoto_face.png")
 const WIN_SCENE = preload("res://asset/ending/win_scene.jpg")
 const LOSE_SCENE = preload("res://asset/ending/lose_scene.jpg")
 const WIN_JINGLE = preload("res://asset/music/boss battle/Win Jingled(win).wav")
+const CREDIT_MUSIC = preload("res://asset/music/Victory.ogg")
 const GAMEOVER_SFX = preload("res://asset/music/death/GAMEOVER(menu death).wav")
 const NAME_COLOR = Color8(255, 214, 102)
 const TEXT_COLOR = Color8(236, 233, 245)
@@ -219,16 +220,33 @@ func _play_ending(image: Texture2D, sfx: AudioStream, lines: Array, title: Strin
 	t2.parallel().tween_property(sub_label, "modulate:a", 0.0, 0.8)
 	await t2.finished
 
-	# narasi penutup + tombol kembali ke menu
-	var close_label := _ending_label(closing, 16, TEXT_COLOR, -40)
-	close_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	close_label.offset_left = 120
-	close_label.offset_right = -120
-	close_label.add_theme_constant_override("line_spacing", 12)
-	layer.add_child(close_label)
-	create_tween().tween_property(close_label, "modulate:a", 1.0, 1.2)
-	await _wait(2.0)
+	# narasi penutup (terima kasih), lalu credit bergulir ke atas, tombol kembali di paling bawah
+	var vp_size := get_viewport().get_visible_rect().size
+	var roll := VBoxContainer.new()
+	roll.add_theme_constant_override("separation", 10)
+	roll.size = Vector2(vp_size.x, 0)
+	roll.modulate.a = 0.0
+	layer.add_child(roll)
 
+	var close_label := _credit_label(closing, 16, TEXT_COLOR)
+	close_label.add_theme_constant_override("line_spacing", 12)
+	roll.add_child(close_label)
+	_credit_space(roll, vp_size.y * 0.45)   # credit mulai dari bawah layar
+
+	for item in CREDITS:
+		match item[0]:
+			"title":
+				_credit_space(roll, 40)
+				roll.add_child(_credit_label(item[1], 28, NAME_COLOR))
+				_credit_space(roll, 16)
+			"role":
+				_credit_space(roll, 14)
+				roll.add_child(_credit_label(item[1], 12, NAME_COLOR))
+			"name":
+				roll.add_child(_credit_label(item[1], 16, TEXT_COLOR))
+			"thanks":
+				_credit_space(roll, 80)
+				roll.add_child(_credit_label(item[1], 24, NAME_COLOR))
 	var btn := Button.new()
 	btn.text = "KEMBALI KE MENU"
 	btn.focus_mode = Control.FOCUS_NONE
@@ -244,16 +262,121 @@ func _play_ending(image: Texture2D, sfx: AudioStream, lines: Array, title: Strin
 	bsb.set_content_margin_all(14)
 	for st in ["normal", "hover", "pressed"]:
 		btn.add_theme_stylebox_override(st, bsb)
+	# tombol melayang di bawah layar (bukan bagian dari credit), muncul belakangan
 	btn.anchor_left = 0.5
 	btn.anchor_right = 0.5
 	btn.anchor_top = 1.0
 	btn.anchor_bottom = 1.0
 	btn.offset_left = -160
 	btn.offset_right = 160
-	btn.offset_top = -120
-	btn.offset_bottom = -70
+	btn.offset_top = -80
+	btn.offset_bottom = -30
+	btn.modulate.a = 0.0
+	btn.visible = false
 	btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scene/Main menu.tscn"))
+
+	# bayangan gelap di bawah layar: credit memudar sebelum lewat di belakang tombol
+	var shade := TextureRect.new()
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0, 0, 0, 0))
+	grad.set_color(1, Color(0, 0, 0, 1))
+	grad.add_point(0.55, Color(0, 0, 0, 0.85))
+	var gtex := GradientTexture2D.new()
+	gtex.gradient = grad
+	gtex.fill_from = Vector2(0, 0)
+	gtex.fill_to = Vector2(0, 1)
+	gtex.width = 4
+	gtex.height = 64
+	shade.texture = gtex
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.anchor_top = 1.0
+	shade.anchor_bottom = 1.0
+	shade.anchor_right = 1.0
+	shade.offset_top = -190
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.modulate.a = 0.0
+	layer.add_child(shade)
 	layer.add_child(btn)
+
+	# tunggu ukuran tersusun, taruh tulisan terima kasih di tengah layar
+	await get_tree().process_frame
+	roll.size = Vector2(vp_size.x, roll.get_combined_minimum_size().y)
+	roll.position = Vector2(0, (vp_size.y - close_label.size.y) / 2)
+	create_tween().tween_property(roll, "modulate:a", 1.0, 1.2)
+	_play_credit_music()
+	await _wait(5.0)
+
+	# gulir sampai "Thank you for playing!" berhenti agak di atas tombol
+	var end_y := vp_size.y - 230.0 - roll.size.y   # di atas bayangan gelap
+	var dist := roll.position.y - end_y
+	var scroll := create_tween()
+	scroll.tween_property(roll, "position:y", end_y, dist / CREDIT_SPEED)
+
+	# beberapa detik setelah credit mulai jalan, tombol kembali muncul di bawah layar
+	await _wait(BUTTON_DELAY)
+	btn.visible = true
+	var show := create_tween().set_parallel()
+	show.tween_property(btn, "modulate:a", 1.0, 0.6)
+	show.tween_property(shade, "modulate:a", 1.0, 0.6)
+
+
+# musik credit: Victory.ogg diulang, masuk pelan lewat bus Music
+func _play_credit_music() -> void:
+	var music: AudioStream = CREDIT_MUSIC.duplicate()
+	if "loop" in music:
+		music.loop = true
+	game.bgm.stream = music
+	game.bgm.bus = &"Music"
+	game.bgm.volume_db = -30.0
+	game.bgm.play()
+	create_tween().tween_property(game.bgm, "volume_db", 0.0, 2.0)
+
+
+# isi credit (dari atas ke bawah)
+const CREDIT_SPEED = 45.0   # px per detik
+const BUTTON_DELAY = 4.0    # detik setelah credit mulai bergulir, tombol kembali muncul
+const CREDITS = [
+	["title", "KODIGA STDio TEAM"],
+	["role", "Game Designer"], ["name", "Galih Sigit Satrio"],
+	["role", "Artist"], ["name", "Kenzie Sahasika Tariana"],
+	["role", "Programmer"], ["name", "Christopher Leon Saputra"],
+	["role", "Sound Designer"], ["name", "Wafi Ziqra Maulana"],
+	["title", "ASSET CREDITS"],
+	["role", "Sprites"],
+	["name", "analogStudios_ (itch.io)"], ["name", "Knight, Slime, Platforms, Coin"],
+	["role", ""],
+	["name", "RottingPixels (itch.io)"], ["name", "World Tileset, Fruit"],
+	["role", ""],
+	["name", "Ansimuz (ansimuz.com)"], ["name", "Bullet, Stage Background"],
+	["role", ""],
+	["name", "Luis Zuno (Ansimuz)"], ["name", "Stage Background"],
+	["role", ""],
+	["name", "CraftPix.net"], ["name", "Stage Background, Upgrade Card Icons"],
+	["role", "Font"], ["name", "Pixel Operator"], ["name", "Jayvee Enaguas (HarvettFox96)"],
+	["thanks", "Thank you for playing!"],
+]
+
+
+func _credit_label(text: String, size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 8)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(get_viewport().get_visible_rect().size.x - 240, 0)
+	l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	return l
+
+
+func _credit_space(parent: Control, h: float) -> void:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, h)
+	parent.add_child(c)
 
 
 func _ending_label(text: String, size: int, color: Color, y: float) -> Label:
