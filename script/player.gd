@@ -285,7 +285,7 @@ func apply_upgrade(upgrade_id: String) -> void:
 			hp_bar.value = CURRENT_HP_PLAYER
 
 		"damage":
-			Projectile_Damage += 15
+			Projectile_Damage += 7
 
 		"attack_speed":
 			Shoot_Cooldown = max(0.2, Shoot_Cooldown - 0.15)

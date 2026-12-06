@@ -13,7 +13,7 @@ var upgrades = [
 	{
 		"id": "damage",
 		"name": "Heavy Bullet",
-		"description": "Damage projectile +15",
+		"description": "Damage projectile +7",
 		"image": "res://asset/UP_Card/cardHeavyBullet.png"
 	},
 	{
