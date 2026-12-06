@@ -7,6 +7,7 @@ extends CharacterBody2D
 @export var chase_speed: float = 100.0
 @export var acceleration: float = 500.0
 @export var stop_distance: float = 80.0
+@export var mark_scene: PackedScene
 
 @onready var attack_origin: Marker2D = $AttackOrigin
 @onready var beam_warning: Line2D = $BeamWarning
@@ -17,6 +18,7 @@ var is_attacking: bool = false
 
 func _ready() -> void:
 	$BeamAttackTimer.timeout.connect(perform_beam_attack)
+	perform_mark_attack()
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -89,3 +91,13 @@ func perform_beam_attack() -> void:
 		shoot_beam()
 
 	is_attacking = false
+
+func perform_mark_attack() -> void:
+	if mark_scene == null or player == null:
+		return
+
+	var mark = mark_scene.instantiate()
+
+	get_tree().current_scene.add_child(mark)
+
+	mark.global_position = player.global_position
