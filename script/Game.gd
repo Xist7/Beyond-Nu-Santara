@@ -293,15 +293,3 @@ func auto_hide_bar(bar: Range) -> void:
 		tw.tween_property(bar, "modulate:a", 0.0, 0.4)
 		tw.tween_callback(bar.hide)
 		bar.set_meta("fade", tw))
-
-
-# SEMENTARA (testing): tombol 1-5 langsung pindah ke stage itu.
-# hanya aktif saat dijalankan dari editor / build debug, tidak ada di hasil export release
-func _unhandled_input(event: InputEvent) -> void:
-	if not OS.is_debug_build():
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var lvl: int = event.keycode - KEY_1 + 1
-		if lvl >= 1 and lvl <= 5 and not get_tree().paused and not $Player.is_dead:
-			change_level(lvl, $Player)
-			$Player.velocity = Vector2.ZERO

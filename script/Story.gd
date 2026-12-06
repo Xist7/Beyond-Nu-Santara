@@ -79,15 +79,12 @@ func on_level_start(level: int) -> void:
 			_stage_intro(3, [
 				["guide", "Kerja bagus! Semangat, sedikit lagi kamu sampai di Santara."],
 				["guide", "Hati-hati, awan di sini bergerak. Perhatikan pijakanmu!"],
-				["nu", "Santara sudah lama dikuasai HEADLANGER... Apa masih ada pejuang ASTARAGA yang bertahan di sana?"],
-				["guide", "Mungkin saja. Kalau HEADLANGER dikalahkan, mereka pasti bangkit lagi."],
 			])
 		4:
 			_stage_intro(4, [
 				["nu", "Woah... ini luar angkasa?! Jadi ini Santara?"],
 				["guide", "Ya! Kamu sudah masuk Santara. Aku ditahan tidak jauh dari sini."],
-				["guide", "Tapi awas, ada naga yang berkeliaran di sini! HEADLANGER memakainya untuk menjaga jalan ke Santara."],
-				["guide", "Hati-hati dengan laser-nya!"],
+				["guide", "Tapi awas, ada naga yang berkeliaran di sini! Hati-hati dengan laser-nya!"],
 				["nu", "Naga?! ...Baiklah, tunggu aku, Alif!"],
 			])
 		5:
@@ -175,8 +172,6 @@ func bad_ending() -> void:
 func _play_ending(image: Texture2D, sfx: AudioStream, lines: Array, title: String, subtitle: String, closing: String) -> void:
 	game.bgm.stop()
 	game.get_node("UI").visible = false
-	if game.boss_bar:
-		game.boss_bar.clear()
 
 	var layer := CanvasLayer.new()
 	layer.layer = 25   # di bawah kotak dialog (30)
@@ -345,7 +340,10 @@ func _stage1() -> void:
 	if portal and portal.has_signal("arrow_shown"):
 		portal.arrow_shown.connect(_on_stage1_arrow, CONNECT_ONE_SHOT)
 
-	# dialog & tutorial selalu diputar ulang tiap mulai dari stage 1 (bisa di-skip)
+	if Settings.tutorial_done:
+		game.stage_banner.show_stage(1)
+		return
+
 	# tampilan awal harus kelihatan aman: slime & duri disembunyikan dulu
 	_hide_hazards(lvl)
 	tutorial_running = true
@@ -360,16 +358,14 @@ func _stage1() -> void:
 		["voice", "Halo, Navara Ucup! Selamat datang di Bimu."],
 		["nu", "Hah?! Suara siapa itu? Kamu siapa?"],
 		["voice", "Ah, maaf... aku lupa memperkenalkan diri."],
-		["voice", "Namaku Alif. Aku ditahan pasukan HEADLANGER di Santara, dunia di seberang Bimu. Cuma suaraku yang bisa sampai ke sini."],
+		["voice", "Namaku Alif. Aku ditahan di Santara, dunia di seberang Bimu. Cuma suaraku yang bisa sampai ke sini."],
 	])
 	if skipped: return
 	# sudah memperkenalkan diri: wajah & nama Alif mulai muncul
 	guide = "alif"
 	await talk([
-		["nu", "HEADLANGER?! Santara itu tanah kelahiranku..."],
-		["nu", "Aku dulu prajurit ASTARAGA yang melawan mereka, sampai aku kalah dan terdampar di sini."],
-		["alif", "Kalau begitu kamu orang yang tepat. Tolong selamatkan aku, Navara Ucup! Aku akan memandumu sampai ke Santara."],
-		["nu", "Baiklah. Kali ini aku tidak akan kalah lagi!"],
+		["alif", "Tolong selamatkan aku, Navara Ucup! Aku akan memandumu sampai ke Santara."],
+		["nu", "Ditahan...? Baiklah, aku akan menolongmu!"],
 		["alif", "Terima kasih! Sebelum berangkat, kita latihan dasar dulu. Tekan A ke kiri dan D ke kanan."],
 	])
 	if skipped: return
@@ -379,14 +375,14 @@ func _stage1() -> void:
 	await _objective_until("Tekan  A  dan  D  untuk berjalan", _walked_both_ways)
 	if skipped: return
 	await talk([
-		["alif", "Bagus! Sekarang coba loncat dengan menekan W."],
-		["alif", "Tekan W sekali lagi saat di udara untuk loncat dua kali."],
+		["alif", "Bagus! Sekarang coba loncat dengan menekan W atau Space."],
+		["alif", "Tekan W atau Space sekali lagi saat di udara untuk loncat dua kali."],
 	])
 	if skipped: return
 
-	# 2. loncat (A/D + W)
+	# 2. loncat (A/D + W/Space)
 	_set_perm(true, true, false)
-	await _objective_until("Tekan  W  untuk loncat (2x untuk double jump)", _double_jumped)
+	await _objective_until("Tekan  W  atau  SPACE  untuk loncat (2x untuk double jump)", _double_jumped)
 	if skipped: return
 
 	# 3. slime tiba-tiba muncul di lantai paling bawah
@@ -587,8 +583,7 @@ func _stage5() -> void:
 	await talk([
 		["magoto", "Hahaha... akhirnya kamu sampai juga, Navara Ucup."],
 		["nu", "Suara itu...! Kamu Alif? Bukannya kamu ditahan di Santara?"],
-		["magoto", "Ditahan? Hahaha! Santara ini wilayahku. Akulah Alif Magoto, kapten HEADLANGER!"],
-		["nu", "Kapten HEADLANGER...?! Jadi kamu yang menghancurkan ASTARAGA!"],
+		["magoto", "Ditahan? Hahaha! Santara ini wilayahku. Akulah Alif... Alif Magoto!"],
 		["nu", "Jadi kamu menipuku?! Kenapa kamu melakukan ini?!"],
 		["magoto", "Aku bosan. Aku cuma mencari lawan yang sepadan."],
 		["magoto", "Dan setelah melihatmu sampai sejauh ini... kamu memang kuat."],
