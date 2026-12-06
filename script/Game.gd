@@ -55,6 +55,11 @@ func _ready():
 		if has_node(path):
 			fit_hp_bar(get_node(path))
 
+	# bar HP player & boss tersembunyi, muncul saat kena damage
+	for path in ["Player/PlayerHP", "Level2/Boss1/Boss1HP", "Level4/DragonBoss/Boss2HP", "Level5/AlifBoss/Boss3HP"]:
+		if has_node(path):
+			auto_hide_bar(get_node(path))
+
 	# nama karakter di atas kepala (nama dari GDD)
 	add_name_tag($Player, "NAVARA UCUP", Vector2(0, -34))
 	if has_node("Level2/Boss1"):
@@ -212,3 +217,25 @@ func fit_hp_bar(bar: Range, max_hp: float = -1.0) -> void:
 	bar.min_value = -max_hp * HP_FILL_LEFT / fill
 	bar.max_value = max_hp * (HP_TEX_WIDTH - HP_FILL_LEFT) / fill
 	bar.value = current
+
+
+# bar disembunyikan; muncul kalau nilainya turun (kena damage), lalu memudar setelah 2 detik
+func auto_hide_bar(bar: Range) -> void:
+	bar.visible = false
+	bar.set_meta("last_value", bar.value)
+	bar.value_changed.connect(func(v):
+		var last: float = bar.get_meta("last_value")
+		bar.set_meta("last_value", v)
+		if v >= last:
+			return
+		if bar.has_meta("fade"):
+			var old: Tween = bar.get_meta("fade")
+			if old:
+				old.kill()
+		bar.visible = true
+		bar.modulate.a = 1.0
+		var tw := bar.create_tween()
+		tw.tween_interval(2.0)
+		tw.tween_property(bar, "modulate:a", 0.0, 0.4)
+		tw.tween_callback(bar.hide)
+		bar.set_meta("fade", tw))

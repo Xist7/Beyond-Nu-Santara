@@ -11,6 +11,8 @@ var sfx_player: AudioStreamPlayer
 var music_slider: HSlider
 var sfx_slider: HSlider
 var save_button: Button
+var mode_option: OptionButton
+var size_option: OptionButton
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -43,6 +45,13 @@ func _ready() -> void:
 
 	music_slider = _add_slider_row(box, "Music", "Music", false)
 	sfx_slider = _add_slider_row(box, "Sound", "SFX", true)
+
+	mode_option = _add_choice_row(box, "Layar", ["Fullscreen", "Jendela"])
+	var sizes: Array = []
+	for r in Settings.RESOLUTIONS:
+		sizes.append("%d x %d" % [r.x, r.y])
+	size_option = _add_choice_row(box, "Ukuran", sizes)
+	mode_option.item_selected.connect(func(_i): _update_size_enabled())
 
 	# Save hanya aktif kalau ada perubahan
 	save_button = Button.new()
@@ -94,17 +103,49 @@ func _add_slider_row(parent: Control, label_text: String, bus_name: String, prev
 	return slider
 
 
+# satu baris: nama | pilihan dropdown
+func _add_choice_row(parent: Control, label_text: String, items: Array) -> OptionButton:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	parent.add_child(row)
+
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size = Vector2(70, 0)
+	row.add_child(label)
+
+	var option := OptionButton.new()
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for item in items:
+		option.add_item(item)
+	option.item_selected.connect(func(_i):
+		_play(CLICK)
+		_update_save_button())
+	row.add_child(option)
+	return option
+
+
+# ukuran layar cuma berlaku di mode jendela
+func _update_size_enabled() -> void:
+	var windowed := mode_option.selected == 1
+	size_option.disabled = not windowed
+	size_option.modulate.a = 1.0 if windowed else 0.4
+
+
 # isi slider dengan nilai yang tersimpan
 func _load_values() -> void:
 	music_slider.value = Settings.music_volume
 	sfx_slider.value = Settings.sfx_volume
 	music_slider.value_changed.emit(music_slider.value)
 	sfx_slider.value_changed.emit(sfx_slider.value)
+	mode_option.select(0 if Settings.fullscreen else 1)
+	size_option.select(Settings.resolution_index)
+	_update_size_enabled()
 	_update_save_button()
 
 
 func _has_changes() -> bool:
-	return music_slider.value != Settings.music_volume or sfx_slider.value != Settings.sfx_volume
+	return music_slider.value != Settings.music_volume or sfx_slider.value != Settings.sfx_volume 		or (mode_option.selected == 0) != Settings.fullscreen or size_option.selected != Settings.resolution_index
 
 
 func _update_save_button() -> void:
@@ -119,6 +160,7 @@ func _update_save_button() -> void:
 func _on_save() -> void:
 	_play(CLICK)
 	Settings.save_volumes(music_slider.value, sfx_slider.value)
+	Settings.save_display(mode_option.selected == 0, size_option.selected)
 	_update_save_button()
 
 

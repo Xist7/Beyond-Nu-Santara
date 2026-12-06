@@ -23,6 +23,7 @@ func _ready() -> void:
 	current_HP = Max_HP
 	hp_bar.max_value = Max_HP
 	hp_bar.value = current_HP
+	hp_bar.visible = false   # bar baru muncul saat kena tembak
 	
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -48,6 +49,7 @@ func take_damage(amount: int, damage_source_position: Vector2 = Vector2.ZERO) ->
 	if current_HP<=0:
 		die()
 	else:
+		_show_hp_bar()
 		# kedip putih saat kena
 		sprite.modulate = Color(3, 3, 3)
 		create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.12)
@@ -124,3 +126,17 @@ func _play_sfx(stream: AudioStream) -> void:
 	var game = get_tree().current_scene
 	if game.has_method("play_sfx"):
 		game.play_sfx(stream)
+
+
+# bar HP muncul saat kena, lalu memudar lagi kalau 2 detik tidak kena
+var hp_bar_tween: Tween
+
+func _show_hp_bar() -> void:
+	if hp_bar_tween:
+		hp_bar_tween.kill()
+	hp_bar.visible = true
+	hp_bar.modulate.a = 1.0
+	hp_bar_tween = create_tween()
+	hp_bar_tween.tween_interval(2.0)
+	hp_bar_tween.tween_property(hp_bar, "modulate:a", 0.0, 0.4)
+	hp_bar_tween.tween_callback(hp_bar.hide)
