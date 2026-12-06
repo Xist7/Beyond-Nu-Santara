@@ -128,7 +128,7 @@ func _play_sfx(stream: AudioStream) -> void:
 		game.play_sfx(stream)
 
 
-# bar HP muncul saat kena, lalu memudar lagi kalau 2 detik tidak kena
+# bar HP muncul saat kena, lalu memudar lagi kalau 5 detik tidak kena
 var hp_bar_tween: Tween
 
 func _show_hp_bar() -> void:
@@ -137,6 +137,6 @@ func _show_hp_bar() -> void:
 	hp_bar.visible = true
 	hp_bar.modulate.a = 1.0
 	hp_bar_tween = create_tween()
-	hp_bar_tween.tween_interval(2.0)
+	hp_bar_tween.tween_interval(5.0)
 	hp_bar_tween.tween_property(hp_bar, "modulate:a", 0.0, 0.4)
 	hp_bar_tween.tween_callback(hp_bar.hide)
