@@ -219,7 +219,7 @@ func fit_hp_bar(bar: Range, max_hp: float = -1.0) -> void:
 	bar.value = current
 
 
-# bar disembunyikan; muncul kalau nilainya turun (kena damage), lalu memudar setelah 5 detik
+# bar disembunyikan; muncul kalau nilainya turun (kena damage), lalu memudar setelah 10 detik
 func auto_hide_bar(bar: Range) -> void:
 	bar.visible = false
 	bar.set_meta("last_value", bar.value)
@@ -235,7 +235,7 @@ func auto_hide_bar(bar: Range) -> void:
 		bar.visible = true
 		bar.modulate.a = 1.0
 		var tw := bar.create_tween()
-		tw.tween_interval(5.0)
+		tw.tween_interval(10.0)
 		tw.tween_property(bar, "modulate:a", 0.0, 0.4)
 		tw.tween_callback(bar.hide)
 		bar.set_meta("fade", tw))
