@@ -295,4 +295,3 @@ func apply_upgrade(upgrade_id: String) -> void:
 
 		"jump":
 			JUMP_VELOCITY -= 30
-
