@@ -579,6 +579,7 @@ position = Vector2(92, -2)
 [node name="BeamWarning" type="Line2D" parent="." unique_id=304423875]
 visible = false
 points = PackedVector2Array(0, 0, 300, 0)
+width = 5.0
 default_color = Color(0.9350858, 0.00080301345, 0.9492853, 1)
 
 [node name="BeamAttackTimer" type="Timer" parent="." unique_id=1402296387]

@@ -1,3 +1,18 @@
 [gd_scene format=3 uid="uid://cv2bsybl4asoc"]
 
+[ext_resource type="Script" uid="uid://dx4rstdx3yer5" path="res://script/MarkOfExecution.gd" id="1_i3heh"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wp5od"]
+radius = 45.705578
+
 [node name="MarkofExecution" type="Area2D" unique_id=903627432]
+script = ExtResource("1_i3heh")
+
+[node name="WarningCircle" type="Line2D" parent="." unique_id=988411289]
+width = 4.0
+default_color = Color(0.86622816, 0.0006601614, 0.8770095, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=648460631]
+shape = SubResource("CircleShape2D_wp5od")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
