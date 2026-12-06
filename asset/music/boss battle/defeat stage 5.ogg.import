@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cps5sjodvyf02"
+path="res://.godot/imported/defeat stage 5.ogg-7c8bfce816b22e2ae55d48f3f263417e.oggvorbisstr"
+
+[deps]
+
+source_file="res://asset/music/boss battle/defeat stage 5.ogg"
+dest_files=["res://.godot/imported/defeat stage 5.ogg-7c8bfce816b22e2ae55d48f3f263417e.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -20,7 +20,10 @@ var bob := 0.0
 const ENTER_SFX = preload("res://asset/music/shoot/678372__msx2plus__a-nice-big-zippy-zap.wav")
 const EXIT_SFX = preload("res://asset/sounds/power_up.wav")
 
+var has_boss := false
+
 func _ready() -> void:
+	has_boss = boss != null
 	arrow_layer = CanvasLayer.new()
 	arrow_layer.layer = 5
 	add_child(arrow_layer)
@@ -32,7 +35,13 @@ func _ready() -> void:
 		active = false
 		visible = false
 		set_deferred("monitoring", false)
-		boss.tree_exited.connect(_activate)
+		# portal tidak langsung muncul saat boss mati: Game.gd memanggil
+		# activate_after_boss() setelah kartu dipilih dan dialog selesai
+
+
+func activate_after_boss() -> void:
+	if has_boss and not visible:
+		_activate()
 
 
 # portal muncul: membesar dari kecil sambil berkedip terang
